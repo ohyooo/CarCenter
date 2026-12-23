@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/PreviewScreen"
+    android:id="@+id/dev_upload_screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:theme="@style/AppTheme">
+    <LinearLayout
+        style="@style/PreviewCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:minHeight="100dp"
+        android:baselineAligned="false">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1"
+            android:paddingStart="8dp" android:paddingEnd="0dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/dev_upload_ok"
+                android:textColor="@color/md_theme_onSurfaceVariant"
+                android:textSize="18sp" />
+            <TextView
+                android:id="@+id/dev_upload_ok_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/dev_number1"
+                android:textColor="@color/md_theme_onSurface"
+                android:textSize="32sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="@color/md_theme_outlineVariant"
+            android:importantForAccessibility="no" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1"
+            android:paddingStart="8dp" android:paddingEnd="0dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/dev_upload_bad"
+                android:textColor="@color/md_theme_onSurfaceVariant"
+                android:textSize="18sp" />
+            <TextView
+                android:id="@+id/dev_upload_bad_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/dev_number1"
+                android:textColor="@color/md_theme_onSurface"
+                android:textSize="32sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="@color/md_theme_outlineVariant"
+            android:importantForAccessibility="no" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1"
+            android:paddingStart="8dp" android:paddingEnd="0dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/dev_upload_pending"
+                android:textColor="@color/md_theme_onSurfaceVariant"
+                android:textSize="18sp" />
+            <TextView
+                android:id="@+id/dev_upload_pending_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/dev_number0"
+                android:textColor="@color/md_theme_onSurface"
+                android:textSize="32sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:minHeight="40dp"
+        android:gravity="center_vertical">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:id="@+id/dev_result_list_title"
+            android:text="@string/dev_upload_list"
+            android:textColor="@color/md_theme_onSurface"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_weight="1" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/dev_upload_list_count"
+            android:textColor="@color/md_theme_onSurfaceVariant"
+            android:textSize="17sp"
+            android:id="@+id/dev_batch_summary" />
+    </LinearLayout>
+    <ListView
+        android:id="@+id/dev_upload_rows"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/preview_card" />
+    <Button
+        style="@style/PreviewButton"
+        android:id="@+id/dev_retry_failed"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
+        android:layout_marginTop="12dp"
+        android:text="@string/dev_retry_failed"
+        android:background="@drawable/dlg_primary_action"
+        android:textColor="@color/dlg_primary_label" />
+</LinearLayout>

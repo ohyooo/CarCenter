@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/PreviewDialogTall"
+    tools:theme="@style/AppTheme">
+    <TextView
+        android:id="@+id/dialog_title"
+        style="@style/PreviewDialogTitle"
+        android:text="@string/dialog_choose_background_retention_title" />
+
+    <ScrollView
+        android:id="@+id/dialog_scroll"
+        style="@style/PreviewDialogBodyViewport">
+        <LinearLayout style="@style/PreviewDialogContent">
+            <RadioGroup
+                android:id="@+id/dialog_retention"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <RadioButton
+                    android:id="@+id/dialog_retention_0"
+                    style="@style/PreviewDialogOption"
+                    android:text="@string/dlg_retention_0" />
+
+                <RadioButton
+                    android:id="@+id/dialog_retention_1"
+                    style="@style/PreviewDialogOption"
+                    android:text="@string/dlg_retention_1" />
+
+                <RadioButton
+                    android:id="@+id/dialog_retention_2"
+                    style="@style/PreviewDialogOption"
+                    android:text="@string/dlg_retention_2" />
+
+                <RadioButton
+                    android:id="@+id/dialog_retention_3"
+                    style="@style/PreviewDialogOption"
+                    android:text="@string/dlg_retention_3" />
+
+                <RadioButton
+                    android:id="@+id/dialog_retention_4"
+                    style="@style/PreviewDialogOption"
+                    android:text="@string/dlg_retention_4" />
+
+                <RadioButton
+                    android:id="@+id/dialog_retention_5"
+                    style="@style/PreviewDialogOption"
+                    android:text="@string/dlg_retention_5" />
+
+                <RadioButton
+                    android:id="@+id/dialog_retention_6"
+                    style="@style/PreviewDialogOption"
+                    android:text="@string/dlg_retention_6" />
+            </RadioGroup>
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout style="@style/PreviewDialogFooter">
+        <Button
+            android:id="@+id/dialog_cancel"
+            style="@style/PreviewDialogAction"
+            android:tag="back"
+            android:text="@string/dlg_cancel" />
+
+        <Button
+            android:id="@+id/dialog_confirm"
+            style="@style/PreviewDialogMainAction"
+            android:tag="confirm"
+            android:text="@string/dlg_save" />
+    </LinearLayout>
+</LinearLayout>

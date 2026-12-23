@@ -1,0 +1,58 @@
+name: Build CarCenter
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build unsigned release APK
+        run: ./gradlew :app:assembleRelease --build-cache --parallel -PversionCode=${{ github.run_number }}
+
+      - name: Name release APK
+        id: apk
+        run: |
+          apk_dir=app/build/outputs/apk/release
+          metadata="$apk_dir/output-metadata.json"
+          version_name=$(jq -er '.elements | select(length == 1) | .[0].versionName | strings' "$metadata")
+          version_code=$(jq -er '.elements[0].versionCode | numbers' "$metadata")
+          if [[ "$version_name" == current ]]; then version_name=1; fi
+          version_name="${version_name#v}"
+          if ! [[ "$version_name" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ && "$version_code" =~ ^[1-9][0-9]*$ ]]; then
+            echo 'Invalid APK version metadata' >&2
+            exit 1
+          fi
+          [[ "$version_name" == *"b$version_code" ]] || version_name+="b$version_code"
+          apk="$apk_dir/CarCenter-v${version_name}-unsigned.apk"
+          cp -- "$apk_dir/app-release-unsigned.apk" "$apk"
+          printf 'path=%s\n' "$apk" >> "$GITHUB_OUTPUT"
+
+      - name: Upload unsigned release APK
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.apk.outputs.path }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/PreviewDialogTall"
+    tools:theme="@style/AppTheme">
+    <TextView
+        android:id="@+id/dialog_title"
+        style="@style/PreviewDialogTitle"
+        android:text="@string/dialog_confirm_log_upload_title" />
+
+    <ScrollView
+        android:id="@+id/dialog_scroll"
+        style="@style/PreviewDialogBodyViewport">
+        <LinearLayout style="@style/PreviewDialogContent">
+            <TextView
+                android:id="@+id/dialog_file_count"
+                style="@style/PreviewDialogValue"
+                android:text="@string/dialog_confirm_log_upload_count"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:id="@+id/dialog_total_size"
+                style="@style/PreviewDialogLabel"
+                android:text="@string/dialog_confirm_log_upload_total"
+                android:layout_marginBottom="12dp" />
+
+            <TextView
+                android:id="@+id/dialog_files"
+                style="@style/PreviewDialogValue"
+                android:text="@string/dialog_confirm_log_upload_filenames"
+                android:padding="12dp"
+                android:background="@drawable/preview_card" />
+        </LinearLayout>
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/dialog_note"
+        style="@style/PreviewDialogLabel"
+        android:text="@string/dialog_confirm_log_upload_note"
+        android:layout_marginBottom="8dp" />
+
+    <LinearLayout style="@style/PreviewDialogFooter">
+        <Button
+            android:id="@+id/dialog_cancel"
+            style="@style/PreviewDialogAction"
+            android:tag="back"
+            android:text="@string/dlg_cancel" />
+
+        <Button
+            android:id="@+id/dialog_confirm"
+            style="@style/PreviewDialogMainAction"
+            android:tag="confirm"
+            android:text="@string/dlg_upload" />
+    </LinearLayout>
+</LinearLayout>

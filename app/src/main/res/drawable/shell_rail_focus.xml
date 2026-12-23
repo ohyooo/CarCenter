@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <inset android:insetLeft="8dp" android:insetRight="8dp" android:insetTop="6dp" android:insetBottom="6dp">
+            <shape>
+                <corners android:radius="14dp"/>
+                <solid android:color="@android:color/transparent"/>
+                <stroke android:width="3dp" android:color="@color/md_theme_outline"/>
+            </shape>
+        </inset>
+    </item>
+    <item android:drawable="@android:color/transparent"/>
+</selector>

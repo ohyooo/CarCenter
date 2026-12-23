@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="drive_distance_size">48sp</dimen>
+    <dimen name="drive_elapsed_size">36sp</dimen>
+    <dimen name="drive_home_readout_gap">8dp</dimen>
+</resources>

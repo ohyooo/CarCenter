@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    android:id="@android:id/text1" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:minHeight="56dp" android:gravity="start|center_vertical" android:paddingStart="12dp"
+    android:paddingEnd="12dp" android:textSize="20sp" android:textColor="@color/md_theme_onSurface" />

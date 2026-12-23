@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    android:id="@+id/drive_power_page"
+    style="@style/PreviewScreen">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:scrollbars="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout
+                android:id="@+id/drive_existing_supply"
+                style="@style/PreviewCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:minHeight="112dp"
+                android:gravity="center_vertical">
+                <TextView
+                    style="@style/DriveLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/drive_existing_supply"
+                    android:layout_weight="1" />
+                <TextView
+                    android:id="@+id/drive_supply_state"
+                    style="@style/PreviewSection"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="32sp"
+                    android:text="@string/drive_dash" />
+            </LinearLayout>
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="12dp"
+                android:importantForAccessibility="no" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:minHeight="264dp">
+                <RelativeLayout
+                    android:id="@+id/drive_voltage_card"
+                    style="@style/PreviewCard"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:minHeight="264dp">
+                    <LinearLayout
+                        android:id="@+id/drive_voltage_content"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="156dp"
+                        android:orientation="vertical">
+                        <TextView
+                            style="@style/DriveLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/drive_voltage" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="28dp"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:baselineAligned="true">
+                            <TextView
+                                android:id="@+id/drive_voltage"
+                                style="@style/DriveNumber"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="48sp"
+                                android:text="@string/drive_dash" />
+                            <TextView
+                                android:id="@+id/drive_voltage_unit"
+                                style="@style/DriveUnit"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:text="@string/drive_volt" />
+                        </LinearLayout>
+                        <TextView
+                            android:id="@+id/drive_voltage_state"
+                            style="@style/PreviewHint"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/drive_not_measured" />
+                        <TextView
+                            android:id="@+id/drive_voltage_history"
+                            style="@style/PreviewHint"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:visibility="gone"
+                            android:textColor="@color/md_theme_onTertiaryContainer"
+                            android:text="@string/drive_voltage_prior" />
+                    </LinearLayout>
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/drive_voltage_content"
+                        android:layout_alignParentBottom="true"
+                        android:layout_marginTop="12dp">
+                        <Button
+                            android:id="@+id/drive_measure_voltage"
+                            style="@style/PreviewButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom"
+                            android:minHeight="64dp"
+                            android:text="@string/drive_measure_voltage"
+                            android:tag="MEASURE_BATTERY_VOLTAGE" />
+                    </FrameLayout>
+                </RelativeLayout>
+                <Space
+                    android:layout_width="12dp"
+                    android:layout_height="1dp"
+                    android:importantForAccessibility="no" />
+                <RelativeLayout
+                    android:id="@+id/drive_temperature_card"
+                    style="@style/PreviewCard"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:minHeight="264dp">
+                    <LinearLayout
+                        android:id="@+id/drive_temperature_content"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="156dp"
+                        android:orientation="vertical">
+                        <TextView
+                            style="@style/DriveLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/drive_board_temperature" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="28dp"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:baselineAligned="true">
+                            <TextView
+                                android:id="@+id/drive_temperature"
+                                style="@style/DriveNumber"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="48sp"
+                                android:text="@string/drive_dash" />
+                            <TextView
+                                android:id="@+id/drive_temperature_unit"
+                                style="@style/DriveUnit"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:text="@string/drive_celsius" />
+                        </LinearLayout>
+                        <TextView
+                            android:id="@+id/drive_temperature_state"
+                            style="@style/PreviewHint"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/drive_not_measured" />
+                        <TextView
+                            android:id="@+id/drive_temperature_history"
+                            style="@style/PreviewHint"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:visibility="gone"
+                            android:textColor="@color/md_theme_onTertiaryContainer" />
+                    </LinearLayout>
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/drive_temperature_content"
+                        android:layout_alignParentBottom="true"
+                        android:layout_marginTop="12dp">
+                        <Button
+                            android:id="@+id/drive_measure_temperature"
+                            style="@style/PreviewButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom"
+                            android:minHeight="64dp"
+                            android:text="@string/drive_measure_temperature"
+                            android:tag="MEASURE_BATTERY_VOLTAGE" />
+                    </FrameLayout>
+                </RelativeLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

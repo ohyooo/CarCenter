@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/PreviewDialogShort"
+    tools:theme="@style/AppTheme">
+    <TextView
+        android:id="@+id/dialog_title"
+        style="@style/PreviewDialogTitle"
+        android:text="@string/dialog_export_driving_route_title" />
+
+    <ScrollView
+        android:id="@+id/dialog_scroll"
+        style="@style/PreviewDialogBodyViewport">
+        <LinearLayout style="@style/PreviewDialogContent">
+            <TextView
+                android:id="@+id/dialog_period"
+                style="@style/PreviewDialogValue"
+                android:text="@string/dialog_export_driving_route_period"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:id="@+id/dialog_points"
+                style="@style/PreviewDialogValue"
+                android:text="@string/dialog_export_driving_route_points"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:id="@+id/dialog_export_note"
+                style="@style/PreviewDialogBody"
+                android:text="@string/dialog_export_driving_route_note" />
+
+            <TextView
+                android:id="@+id/dialog_destination"
+                style="@style/PreviewDialogBody"
+                android:text="@string/dialog_export_driving_route_destination" />
+            <CheckBox
+                android:id="@+id/record_export_local"
+                style="@style/PreviewHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
+                android:text="@string/record_export_choose_local" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout style="@style/PreviewDialogFooter">
+        <Button
+            android:id="@+id/dialog_cancel"
+            style="@style/PreviewDialogAction"
+            android:tag="back"
+            android:text="@string/dlg_cancel" />
+
+        <Button
+            android:id="@+id/dialog_confirm"
+            style="@style/PreviewDialogMainAction"
+            android:tag="confirm"
+            android:text="@string/dlg_export"
+            android:enabled="false" />
+    </LinearLayout>
+</LinearLayout>

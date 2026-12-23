@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/StScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:layout_width="664dp"
+    tools:layout_height="388dp">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="false"
+        android:scrollbars="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="112dp"
+                android:gravity="center_vertical">
+                <TextView
+                    style="@style/StMuted"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_database_label" />
+                <TextView
+                    style="@style/StNumber"
+                    android:id="@+id/st_database_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_placeholder"
+                    android:gravity="end|center_vertical" />
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StSettingsLink"
+                android:id="@+id/st_fuel_records"
+                android:minHeight="72dp"
+                android:layout_marginTop="12dp"
+                android:tag="AUTHORIZED_VEHICLE_RECORDS">
+                <TextView
+                    style="@style/StSettingsLinkLabel"
+                    android:text="@string/st_fuel_records_label" />
+                <TextView
+                    style="@style/StBody"
+                    android:id="@+id/st_fuel_records_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_fuel_records_chosen"
+                    android:gravity="end|center_vertical" />
+                <TextView style="@style/StSettingsChevron" />
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="72dp"
+                android:layout_marginTop="12dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:gravity="center_vertical">
+                <LinearLayout style="@style/StReadoutRow">
+                    <TextView
+                        style="@style/StReadoutLabel"
+                        android:text="@string/st_connection_records_label" />
+                    <TextView
+                        style="@style/StReadoutValue"
+                        android:id="@+id/st_connection_records"
+                        android:text="@string/st_not_read" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="72dp"
+                android:layout_marginTop="12dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:gravity="center_vertical">
+                <LinearLayout style="@style/StReadoutRow">
+                    <TextView
+                        style="@style/StReadoutLabel"
+                        android:text="@string/st_assist_records_label" />
+                    <TextView
+                        style="@style/StReadoutValue"
+                        android:id="@+id/st_assist_records"
+                        android:text="@string/st_not_read" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

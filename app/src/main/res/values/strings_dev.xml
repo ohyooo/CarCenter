@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dev_more">›</string>
+    <string name="dev_check_title">一键只读检查</string>
+    <string name="dev_check_subtitle">分项结果</string>
+    <string name="dev_catalog_title">接口目录</string>
+    <string name="dev_catalog_subtitle">仅查资料</string>
+    <string name="dev_log_title">日志</string>
+    <string name="dev_log_subtitle">查看与手动上传</string>
+    <string name="dev_stats_title">系统统计</string>
+    <string name="dev_stats_subtitle">受限只读统计</string>
+    <string name="dev_check_end">检查结束 · 状态预览</string>
+    <string name="dev_start_read_check">开始只读检查</string>
+    <string name="dev_log_level">日志级别</string>
+    <string name="dev_default_level">—</string>
+    <string name="dev_group_app">应用日志</string>
+    <string name="dev_group_check">只读检查日志</string>
+    <string name="dev_files_title">文件</string>
+    <string name="dev_files_count">—</string>
+    <string name="dev_app_log_placeholder">—</string>
+    <string name="dev_no_file">暂无本次日志文件</string>
+    <string name="dev_file_scope">—</string>
+    <string name="dev_choose_files">选择文件</string>
+    <string name="dev_view_result">查看本次结果</string>
+    <string name="dev_upload_file">上传此文件</string>
+    <string name="dev_upload_ok">成功</string>
+    <string name="dev_number1">—</string>
+    <string name="dev_upload_bad">失败</string>
+    <string name="dev_upload_pending">进行中</string>
+    <string name="dev_number0">—</string>
+    <string name="dev_upload_list">上传结果</string>
+    <string name="dev_upload_list_count">— 个文件</string>
+    <string name="dev_retry_failed">重试失败文件</string>
+    <string name="dev_root_setting">Root 使用设置</string>
+    <string name="dev_root_allowed">已允许</string>
+    <string name="dev_root_capability">实际可用性</string>
+    <string name="dev_root_verified_example">—</string>
+    <string name="dev_stats_preview">统计预览 · 时间 —</string>
+    <string name="dev_group_net">网络与挂载</string>
+
+    <string name="dev_stats_interfaces_value">—</string>
+    <string name="dev_stats_mounts_label">挂载条目数</string>
+    <string name="dev_stats_mounts_value">—</string>
+    <string name="dev_group_kernel">内核统计</string>
+    <string name="dev_stats_online_label">CPU 在线列表</string>
+    <string name="dev_stats_online_value">—</string>
+    <string name="dev_stats_vm_label">虚拟内存 · 页故障累计数</string>
+    <string name="dev_stats_vm_value">—</string>
+    <string name="dev_stats_disk_label">磁盘 · 已完成读取累计数</string>
+    <string name="dev_stats_disk_value">—</string>
+    <string name="dev_group_cpu">CPU、内存与负载</string>
+    <string name="dev_stats_ticks_label">CPU 累计时间</string>
+    <string name="dev_stats_ticks_value">—</string>
+    <string name="dev_stats_busy_label">区间非空闲占比</string>
+    <string name="dev_stats_busy_value">—</string>
+    <string name="dev_stats_mem_label">可用内存</string>
+    <string name="dev_stats_mem_value">—</string>
+    <string name="dev_stats_load_label">系统负载（1 / 5 / 15 分钟）</string>
+    <string name="dev_stats_load_value">—</string>
+
+    <string name="dev_stats_tasks_value">—</string>
+    <string name="dev_refresh_stats">刷新获准项</string>
+
+    <string name="dev_root_locked_title">系统统计 · Root 关闭</string>
+    <string name="dev_root_unknown_sample">未确认</string>
+    <string name="dev_check_in_progress">检查中 · 状态预览</string>
+
+</resources>

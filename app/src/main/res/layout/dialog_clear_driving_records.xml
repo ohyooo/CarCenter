@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    android:orientation="vertical"
+    style="@style/PreviewDialogTall"
+    tools:theme="@style/AppTheme">
+    <TextView
+        android:id="@+id/dialog_title"
+        style="@style/PreviewDialogTitle"
+        android:text="@string/dialog_clear_driving_records_title" />
+
+    <TextView
+        android:id="@+id/dialog_selected_records"
+        style="@style/PreviewHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/record_delete_choose" />
+    <ListView
+        android:id="@+id/record_delete_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:choiceMode="multipleChoice" />
+    <TextView
+        android:id="@+id/dialog_irreversible"
+        style="@style/PreviewHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/record_delete_warning" />
+    <LinearLayout style="@style/PreviewDialogFooter">
+        <Button
+            android:id="@+id/dialog_cancel"
+            style="@style/PreviewDialogAction"
+            android:tag="back"
+            android:text="@string/dlg_cancel" />
+
+        <Button
+            android:id="@+id/dialog_confirm"
+            style="@style/PreviewDialogDangerAction"
+            android:tag="confirm"
+            android:enabled="false"
+            android:text="@string/dlg_delete" />
+    </LinearLayout>
+</LinearLayout>

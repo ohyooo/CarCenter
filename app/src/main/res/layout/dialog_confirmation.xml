@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/PreviewDialogShort"
+    tools:theme="@style/AppTheme">
+    <TextView
+        android:id="@+id/dialog_title"
+        style="@style/PreviewDialogTitle"
+        android:text="@string/dialog_disconnect_vehicle_title" />
+
+    <ScrollView
+        android:id="@+id/dialog_scroll"
+        style="@style/PreviewDialogBodyViewport">
+        <LinearLayout
+            style="@style/PreviewDialogContent"
+            android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/dialog_detail_primary"
+                style="@style/PreviewDialogValue"
+                android:text="@string/dialog_step_fm_frequency"
+                android:layout_marginBottom="4dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/dialog_detail_secondary"
+                style="@style/PreviewDialogValue"
+                android:text="@string/dialog_step_fm_direction_up"
+                android:layout_marginBottom="4dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/dialog_message"
+                style="@style/PreviewDialogBody"
+                android:text="@string/dialog_disconnect_vehicle_body" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout style="@style/PreviewDialogFooter">
+        <Button
+            android:id="@+id/dialog_cancel"
+            style="@style/PreviewDialogAction"
+            android:tag="back"
+            android:text="@string/dlg_cancel" />
+
+        <Button
+            android:id="@+id/dialog_confirm"
+            style="@style/PreviewDialogMainAction"
+            android:tag="confirm"
+            android:text="@string/dlg_disconnect" />
+    </LinearLayout>
+</LinearLayout>

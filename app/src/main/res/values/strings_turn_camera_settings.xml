@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title_camera_link_settings">摄像头设置</string>
+    <string name="st_turn_camera_entry_hint">转向联动与手动供电</string>
+    <string name="st_turn_camera_pref_description">首次安装默认开启。关闭只停止自动联动，不影响手动停车预览。</string>
+    <string name="st_turn_camera_status_heading">SDK 联动状态</string>
+    <string name="st_turn_camera_limits">开关不授予权限。只有当前设备及车辆条件允许、应用在前台并收到有效新转向回报时，才可能开启临时预览。不保存画面。</string>
+    <string name="st_turn_camera_disabled">自动联动已关闭</string>
+    <string name="st_turn_camera_disconnected">未连接车辆，联动未开始</string>
+    <string name="st_turn_camera_permission_denied">摄像头访问未获授权，联动未生效</string>
+    <string name="st_turn_camera_permission_unknown">摄像头授权未确认，联动未生效</string>
+    <string name="st_turn_camera_unsupported">当前设备不适用，联动未生效</string>
+    <string name="st_turn_camera_waiting">等待有效的新转向回报</string>
+    <string name="st_turn_camera_window_paused">已收到新转向回报；当前窗口暂不能显示自动预览</string>
+    <string name="st_turn_camera_checking">已收到新转向回报，正在确认预览条件</string>
+    <string name="st_turn_camera_preflight_failed">预览前置检查未通过，未开启摄像头</string>
+    <string name="st_turn_camera_preflight_expired">前置检查结果已过时，等待新的有效回报</string>
+    <string name="st_turn_camera_unconfirmed">当前条件未确认可预览</string>
+    <string name="st_turn_camera_starting">等待摄像头画面</string>
+    <string name="st_turn_camera_playing">正在显示自动预览</string>
+    <string name="st_turn_camera_label">转向灯摄像头联动</string>
+    <string name="st_camera_power">手动预览供电</string>
+    <string name="st_camera_power_hint">仅前置和后广角支持。停车确认后请求供电，退出时请求断电。转向联动不供电</string>
+</resources>

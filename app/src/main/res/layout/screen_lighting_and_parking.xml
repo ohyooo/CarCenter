@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    android:id="@+id/drive_lighting_page"
+    style="@style/PreviewScreen">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:scrollbars="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout
+                android:id="@+id/drive_lights"
+                style="@style/PreviewCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:minHeight="144dp"
+                android:padding="0dp"
+                android:baselineAligned="false">
+                <RelativeLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:padding="16dp"
+                    android:minHeight="144dp">
+                    <TextView
+                        android:id="@+id/drive_lights_setting_label"
+                        style="@style/DriveLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/drive_lights_setting" />
+                    <TextView
+                        android:id="@+id/drive_lights_setting"
+                        style="@style/PreviewSection"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/drive_lights_setting_label"
+                        android:layout_marginTop="24dp"
+                        android:textSize="30sp"
+                        android:text="@string/drive_dash" />
+                </RelativeLayout>
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="@color/md_theme_outlineVariant"
+                    android:importantForAccessibility="no" />
+                <RelativeLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:padding="16dp"
+                    android:minHeight="144dp">
+                    <TextView
+                        android:id="@+id/drive_lights_actual_label"
+                        style="@style/DriveLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/drive_actual_lamps" />
+                    <TextView
+                        android:id="@+id/drive_lights_actual"
+                        style="@style/PreviewSection"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/drive_lights_actual_label"
+                        android:layout_marginTop="24dp"
+                        android:textSize="30sp"
+                        android:text="@string/drive_dash" />
+                </RelativeLayout>
+            </LinearLayout>
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="12dp"
+                android:importantForAccessibility="no" />
+            <LinearLayout
+                android:id="@+id/drive_parking"
+                style="@style/PreviewCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="232dp">
+                <TextView
+                    style="@style/DriveLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/drive_parking_reports" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:baselineAligned="false"
+                    android:minHeight="70dp"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:id="@+id/drive_parking_value"
+                        style="@style/PreviewSection"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/drive_dash" />
+                    <TextView
+                        android:id="@+id/drive_parking_time"
+                        style="@style/PreviewHint"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:text="@string/drive_dash" />
+                </LinearLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/md_theme_outlineVariant"
+                    android:importantForAccessibility="no" />
+                <TextView
+                    style="@style/DriveLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/drive_history"
+                    android:layout_marginTop="12dp" />
+                <TextView
+                    android:id="@+id/drive_empty_history"
+                    style="@style/PreviewHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/drive_no_records"
+                    tools:visibility="gone"
+                    android:layout_marginTop="8dp" />
+                <LinearLayout
+                    android:id="@+id/drive_history_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:baselineAligned="false"
+                    android:minHeight="64dp"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/preview_interactive"
+                    android:focusable="true"
+                    android:clickable="true"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+                    <TextView
+                        android:id="@+id/drive_history_name"
+                        style="@style/PreviewSection"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/drive_record_placeholder" />
+                    <TextView
+                        android:id="@+id/drive_history_time"
+                        style="@style/PreviewHint"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/drive_dash" />
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:src="@drawable/drive_icon_arrow"
+                        android:rotation="90"
+                        android:tint="@color/md_theme_onSurfaceVariant"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+                <TextView
+                    android:id="@+id/drive_history_detail"
+                    style="@style/PreviewHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/drive_record_detail" />
+            </LinearLayout>
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="12dp"
+                android:importantForAccessibility="no" />
+            <Button
+                android:id="@+id/drive_open_camera"
+                style="@style/PreviewButton"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:text="@string/drive_camera"
+                android:tag="CAMERA_OVERVIEW" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

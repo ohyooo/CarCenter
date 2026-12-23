@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="drive_live_binding" />
+    <string name="drive_live_observed">已取得读数</string>
+    <string name="drive_live_unavailable">本次未取得有效值</string>
+    <string name="drive_live_denied">读取被拒绝</string>
+    <string name="drive_live_unsupported">当前设备不支持该读取</string>
+    <string name="drive_live_invalid">收到无法解释的数据</string>
+    <string name="drive_live_error">读取异常</string>
+    <string name="drive_live_cache_unavailable">缓存缺少可信时间或读数</string>
+    <string name="drive_live_cache_read">缓存 %1$s · 读于 %2$s</string>
+    <string name="drive_live_cache_sample">上次样本 %1$s · %2$s</string>
+    <string name="drive_live_cache_read_with_note">缓存 %1$s · 读于 %2$s\n%3$s</string>
+    <string name="drive_live_cache_sample_with_note">上次样本 %1$s · %2$s\n%3$s</string>
+    <string name="drive_live_value_unit">%1$s %2$s</string>
+    <string name="drive_live_connected">已连接</string>
+    <string name="drive_live_disconnected">未连接</string>
+    <string name="drive_live_yes">是</string>
+    <string name="drive_live_no">否</string>
+    <string name="drive_live_on">开</string>
+    <string name="drive_live_off">关</string>
+    <string name="drive_live_raw">服务原码，未解释状态</string>
+    <string name="drive_live_unit_unknown">原码，单位未确认</string>
+    <string name="drive_live_ignition_raw">点火回报原码，非发动机运行状态</string>
+    <string name="drive_live_temperature_raw">原码，温标未确认</string>
+    <string name="drive_live_temperature_setting">原厂设定显示</string>
+    <string name="drive_live_temperature_scale_unknown">原厂设定显示，温标未确认</string>
+    <string name="drive_live_setting_unproven">未确认同帧设定回报</string>
+    <string name="drive_live_cabin_scale_unknown">仅有原码，温标未确认</string>
+    <string name="drive_live_fan_scale">原厂界面显示档，非实际转速</string>
+    <string name="drive_live_gear_heading">挡位回报</string>
+    <string name="drive_live_shift_heading">换挡位置回报</string>
+    <string name="drive_live_reverse_heading">倒挡回报</string>
+    <string name="drive_live_shift_code">位置码 %1$d</string>
+    <string name="drive_live_gear_callback">挡位回调</string>
+    <string name="drive_live_gear_type_unconfirmed">此变速箱挡位未解码</string>
+    <string name="drive_live_shift_callback">换挡位置回调</string>
+    <string name="drive_live_gear_cache">缓存 · %1$s</string>
+    <string name="drive_live_gear_raw_report">挡位回调原始回报</string>
+    <string name="drive_live_wheel_unconfirmed">未确认轮速读数或轮位</string>
+    <string name="drive_live_other_position">其他（3）</string>
+    <string name="drive_live_turn_observed">最近回报，不表示灯泡持续点亮</string>
+    <string name="drive_live_turn_left">左　%1$s</string>
+    <string name="drive_live_turn_right">右　%1$s</string>
+    <string name="drive_live_turn_state">%1$s · %2$s</string>
+    <string name="drive_live_voltage_window">窗口内 IG 广播原码，单位及归属未确认</string>
+    <string name="drive_live_supply_reading">IG 回报原码 %1$s</string>
+    <string name="drive_live_parking_levels">已收到 %1$d 个分区的等级码（非距离）</string>
+    <string name="drive_live_parking_cached">缓存：%1$d 个分区等级码（非距离）</string>
+    <string name="drive_live_parking_time_cached">读于 %1$s</string>
+    <string name="drive_live_illumination_report">仪表照明回报</string>
+    <string name="drive_live_illumination_raw">原码 %1$s</string>
+    <string name="drive_live_distance_unproven">无法确认行程 A 连续回报，不能计算</string>
+</resources>

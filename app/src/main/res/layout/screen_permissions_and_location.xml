@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/StScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:layout_width="664dp"
+    tools:layout_height="388dp">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="false"
+        android:scrollbars="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="144dp">
+                <LinearLayout
+                    android:id="@+id/st_root_option"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="56dp"
+                    android:background="@drawable/st_list_tap"
+                    android:tag="ENABLE_ROOT_PERMISSION"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <Switch
+                        style="@style/StSettingsSwitch"
+                        android:id="@+id/st_allow_root"
+                        android:text="@string/st_allow_root_label"
+                        android:checked="false"
+                        android:focusable="false"
+                        android:clickable="false" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <TextView
+                    style="@style/StExplanation"
+                    android:id="@+id/st_root_state"
+                    android:text="@string/st_root_disabled"
+                    android:minHeight="55dp" />
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="144dp"
+                android:layout_marginTop="12dp">
+                <Switch
+                    style="@style/StSettingsSwitch"
+                    android:id="@+id/st_session_location"
+                    android:text="@string/st_session_location_label"
+                    android:checked="false"
+                    android:focusable="true" />
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="55dp">
+                    <TextView
+                        style="@style/StReadoutLabel"
+                        android:text="@string/st_platform_permission_label" />
+                    <TextView
+                        style="@style/StReadoutValue"
+                        android:id="@+id/st_platform_permission"
+                        android:text="@string/st_platform_permission_value" />
+                </LinearLayout>
+                <TextView
+                    style="@style/StExplanation"
+                    android:id="@+id/st_location_scope"
+                    android:text="@string/st_location_session_off" />
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StSettingsLink"
+                android:id="@+id/st_location_details"
+                android:minHeight="64dp"
+                android:layout_marginTop="16dp"
+                android:tag="LOCATION_DETAILS">
+                <TextView
+                    style="@style/StSettingsLinkLabel"
+                    android:text="@string/st_location_details_label" />
+                <TextView style="@style/StSettingsChevron" />
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StSettingsLink"
+                android:id="@+id/st_recording_privacy"
+                android:minHeight="64dp"
+                android:layout_marginTop="12dp"
+                android:tag="DRIVING_RECORD_PRIVACY">
+                <TextView
+                    style="@style/StSettingsLinkLabel"
+                    android:text="@string/st_recording_privacy_label" />
+                <TextView style="@style/StSettingsChevron" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

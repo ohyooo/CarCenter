@@ -1,0 +1,5 @@
+<resources>
+    <dimen name="drive_summary_right_width">240dp</dimen>
+    <dimen name="drive_gear_width">184dp</dimen>
+    <dimen name="drive_fallback_right_width">198dp</dimen>
+</resources>

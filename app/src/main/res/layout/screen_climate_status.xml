@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    android:id="@+id/drive_climate_page"
+    style="@style/PreviewScreen">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:scrollbars="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout
+                android:id="@+id/drive_temperatures"
+                style="@style/PreviewCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:minHeight="220dp"
+                android:baselineAligned="false"
+                android:padding="0dp">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:padding="16dp"
+                    android:minHeight="220dp"
+                    android:gravity="center_vertical">
+                    <TextView
+                        style="@style/DriveLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/drive_set_temp" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginTop="18dp"
+                        android:gravity="center_vertical"
+                        android:baselineAligned="true">
+                        <TextView
+                            android:id="@+id/drive_set_temp"
+                            style="@style/DriveNumber"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textSize="56sp"
+                            android:text="@string/drive_dash" />
+                        <TextView
+                            android:id="@+id/drive_set_temp_unit"
+                            style="@style/DriveUnit"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="@string/drive_celsius" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/drive_set_temp_state"
+                        style="@style/PreviewHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:text="@string/drive_observed_at" />
+                </LinearLayout>
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="20dp"
+                    android:background="@color/md_theme_outlineVariant"
+                    android:importantForAccessibility="no" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:padding="16dp"
+                    android:minHeight="220dp"
+                    android:gravity="center_vertical">
+                    <TextView
+                        style="@style/DriveLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/drive_cabin_temp" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginTop="18dp"
+                        android:gravity="center_vertical"
+                        android:baselineAligned="true">
+                        <TextView
+                            android:id="@+id/drive_cabin_temp"
+                            style="@style/DriveNumber"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textSize="56sp"
+                            android:text="@string/drive_dash" />
+                        <TextView
+                            android:id="@+id/drive_cabin_temp_unit"
+                            style="@style/DriveUnit"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="@string/drive_celsius" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/drive_cabin_temp_state"
+                        style="@style/PreviewHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:text="@string/drive_observed_at" />
+                </LinearLayout>
+            </LinearLayout>
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="12dp"
+                android:importantForAccessibility="no" />
+            <LinearLayout
+                android:id="@+id/drive_climate_signals"
+                style="@style/PreviewCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="0dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:baselineAligned="false"
+                    android:minHeight="77dp"
+                    android:gravity="center_vertical"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
+                    <TextView
+                        style="@style/DriveLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/drive_fan"
+                        android:layout_weight="1" />
+                    <TextView
+                        android:id="@+id/drive_fan"
+                        style="@style/PreviewSection"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:text="@string/drive_dash" />
+                </LinearLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/md_theme_outlineVariant"
+                    android:importantForAccessibility="no" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:baselineAligned="false"
+                    android:minHeight="77dp"
+                    android:gravity="center_vertical"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
+                    <TextView
+                        style="@style/DriveLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/drive_hvac_connection"
+                        android:layout_weight="1" />
+                    <TextView
+                        android:id="@+id/drive_hvac_connection"
+                        style="@style/PreviewSection"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:text="@string/drive_dash" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

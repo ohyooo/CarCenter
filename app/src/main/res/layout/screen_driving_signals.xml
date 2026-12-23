@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ListView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/drive_signals_list"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:cacheColorHint="@android:color/transparent"
+    android:divider="@android:color/transparent"
+    android:dividerHeight="12dp"
+    android:listSelector="@android:color/transparent"
+    android:scrollbars="vertical"
+    tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    tools:itemCount="2"
+    tools:listitem="@layout/item_driving_signals_pair" />

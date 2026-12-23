@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_distance">本段里程</string>
+    <string name="drive_dash">—</string>
+    <string name="drive_km">km</string>
+    <string name="drive_after_connect">连接车辆后显示</string>
+
+    <string name="drive_elapsed">连接时长</string>
+    <string name="drive_min">分</string>
+    <string name="drive_elapsed_idle">含停车等待</string>
+    <string name="drive_trend">油耗变化</string>
+    <string name="drive_last_3_min">近 3 分钟</string>
+    <string name="drive_no_session">尚未开始本段</string>
+    <string name="drive_plot_placeholder">趋势占位，无读数</string>
+    <string name="drive_earlier">较早</string>
+    <string name="drive_now">现在</string>
+    <string name="drive_current_gear">当前挡位</string>
+    <string name="drive_cabin_temp">车内温度</string>
+    <string name="drive_celsius">°C</string>
+    <string name="drive_no_valid_report">未收到有效回报</string>
+    <string name="drive_climate_setting">空调设定</string>
+    <string name="drive_signals">行车信号</string>
+    <string name="drive_signals_hint">车速、换挡与轮速</string>
+    <string name="drive_climate">空调</string>
+    <string name="drive_climate_hint">设定与车内温度</string>
+    <string name="drive_power">供电与温度</string>
+    <string name="drive_power_hint">供电状态与单次测量</string>
+    <string name="drive_lighting">照明与泊车</string>
+    <string name="drive_lighting_hint">灯光设置与雷达记录</string>
+    <string name="drive_shift">换挡位置</string>
+    <string name="drive_not_read">未读到</string>
+    <string name="drive_wheel">轮速</string>
+    <string name="drive_kph">km/h</string>
+    <string name="drive_park_pos">驻车位信号</string>
+    <string name="drive_reverse">倒挡信号</string>
+    <string name="drive_speed">车速</string>
+    <string name="drive_speed_history">上次读数 — km/h · —</string>
+    <string name="drive_ignition">点火</string>
+    <string name="drive_park_brake">驻车制动</string>
+    <string name="drive_turn">转向灯</string>
+    <string name="drive_wheel_positions">各轮轮速</string>
+    <string name="drive_left_front">左前轮</string>
+    <string name="drive_left_rear">左后轮</string>
+    <string name="drive_right_front">右前轮</string>
+    <string name="drive_right_rear">右后轮</string>
+    <string name="drive_set_temp">设定温度</string>
+    <string name="drive_fan">风量</string>
+
+    <string name="drive_hvac_connection">空调连接</string>
+    <string name="drive_existing_supply">已有供电信息</string>
+    <string name="drive_voltage">点火电压</string>
+    <string name="drive_volt">V</string>
+    <string name="drive_not_measured">尚未测量</string>
+    <string name="drive_observed_at">观测时间 —</string>
+    <string name="drive_measure_voltage">测一次电压</string>
+    <string name="drive_board_temperature">主板温度</string>
+    <string name="drive_measure_temperature">测一次温度</string>
+    <string name="drive_lights_setting">照明设置</string>
+    <string name="drive_actual_lamps">实际灯光</string>
+    <string name="drive_parking_reports">泊车传感器回报</string>
+
+    <string name="drive_history">历史记录</string>
+    <string name="drive_no_records">暂无记录</string>
+    <string name="drive_camera">临时预览</string>
+    <string name="drive_connecting">连接中</string>
+    <string name="drive_voltage_prior">上次读数 — V · —</string>
+    <string name="drive_waiting">等待回报</string>
+    <string name="drive_accumulate">正在积累样本</string>
+    <string name="drive_distance_wait">等待里程读数</string>
+    <string name="drive_distance_interrupted">里程已中断</string>
+
+    <string name="drive_no_this_sample">未收到本次样本</string>
+    <string name="drive_not_confirmed">权限未确认</string>
+    <string name="drive_unknown_field">字段未识别</string>
+
+    <string name="drive_unit_placeholder">单位 —</string>
+    <string name="drive_empty_trend">暂无趋势数据</string>
+    <string name="drive_speed_placeholder">— km/h</string>
+    <string name="drive_fan_unmapped">— · 未识别</string>
+    <string name="drive_record_placeholder">记录 —</string>
+    <string name="drive_record_detail">泊车传感器回报 —\n记录时间 —</string>
+    <string name="drive_distance_origin">从首次有效读数起</string>
+    <string name="drive_hours_minutes">小时 %1$02d 分</string>
+    <string name="drive_cabin_unconfirmed">车内温标未确认</string>
+</resources>

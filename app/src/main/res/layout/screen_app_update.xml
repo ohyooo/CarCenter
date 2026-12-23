@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/StScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:layout_width="664dp"
+    tools:layout_height="388dp">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:fillViewport="false"
+        android:scrollbars="vertical"
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="152dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="46dp">
+                    <FrameLayout
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/st_round_surface">
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:src="@drawable/st_icon_update"
+                            android:scaleType="fitCenter"
+                            android:importantForAccessibility="no"
+                            android:contentDescription="@null"
+                            android:layout_gravity="center" />
+                    </FrameLayout>
+                    <Space
+                        android:layout_width="12dp"
+                        android:layout_height="1dp"
+                        android:importantForAccessibility="no" />
+                    <TextView
+                        style="@style/StHeading"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_update_sub"
+                        android:layout_weight="1"
+                        android:textSize="26sp" />
+                </LinearLayout>
+                <View
+                    style="@style/PreviewHorizontalDivider"
+                    android:layout_marginTop="8dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:id="@+id/st_update_candidate_row"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    android:minHeight="56dp">
+                    <TextView
+                        style="@style/StMuted"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_candidate_label"
+                        android:layout_weight="1" />
+                    <TextView
+                        style="@style/StBody"
+                        android:id="@+id/st_candidate"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_placeholder"
+                        android:layout_weight="1"
+                        android:gravity="end|center_vertical"
+                        tools:text="@string/st_placeholder" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StCard"
+                android:id="@+id/st_update_available_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="156dp"
+                android:layout_marginTop="12dp">
+                <TextView
+                    style="@style/StHeading"
+                    android:id="@+id/st_update_stage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/live_update_not_checked"
+                    android:layout_marginBottom="12dp" />
+                <ProgressBar
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:id="@+id/st_update_check_progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+                <TextView
+                    style="@style/StMuted"
+                    android:id="@+id/st_update_failure"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:id="@+id/st_update_package_size_row"
+                    android:visibility="gone"
+                    android:minHeight="56dp">
+                    <TextView
+                        style="@style/StMuted"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_package_size_label"
+                        android:layout_weight="1" />
+                    <TextView
+                        style="@style/StBody"
+                        android:id="@+id/st_package_size"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_placeholder"
+                        android:layout_weight="1"
+                        android:gravity="end|center_vertical"
+                        tools:text="@string/st_placeholder" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StCard"
+                android:id="@+id/st_download_progress_card"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="188dp"
+                android:layout_marginTop="12dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="48dp">
+                    <TextView
+                        style="@style/StHeading"
+                        android:id="@+id/st_download_stage"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_download_running"
+                        android:layout_weight="1" />
+                    <TextView
+                        style="@style/StNumber"
+                        android:id="@+id/st_download_percent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_download_percent"
+                        tools:text="@string/st_download_percent" />
+                </LinearLayout>
+                <ProgressBar
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:id="@+id/st_progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="4dp"
+                    android:indeterminate="true"
+                    android:max="100"
+                    android:layout_marginTop="8dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="68dp">
+                    <TextView
+                        style="@style/StMuted"
+                        android:id="@+id/st_download_bytes_label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_download_bytes_label"
+                        android:layout_weight="1" />
+                    <TextView
+                        style="@style/StBody"
+                        android:id="@+id/st_download_bytes"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_download_bytes_value"
+                        android:layout_weight="1"
+                        android:gravity="end|center_vertical" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <Button
+        style="@style/StAction"
+        android:id="@+id/st_update_action"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/st_update_check"
+        android:enabled="true"
+        android:layout_marginTop="12dp"
+        android:clickable="true"
+        android:focusable="true" />
+</LinearLayout>

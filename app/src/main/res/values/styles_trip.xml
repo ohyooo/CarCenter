@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="TripTitle" parent="PreviewSection" />
+    <style name="TripLabel" parent="PreviewSection">
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TripQuiet" parent="PreviewHint" />
+    <style name="TripUnit" parent="PreviewHint">
+        <item name="android:textSize">20sp</item>
+    </style>
+    <style name="TripValue" parent="PreviewSection">
+        <item name="android:textSize">26sp</item>
+    </style>
+    <style name="TripMedium" parent="PreviewSection">
+        <item name="android:textSize">32sp</item>
+    </style>
+    <style name="TripBig" parent="PreviewSection">
+        <item name="android:textSize">48sp</item>
+    </style>
+    <style name="TripFM" parent="PreviewSection">
+        <item name="android:textSize">64sp</item>
+    </style>
+    <style name="TripArrow" parent="PreviewHint">
+        <item name="android:textSize">28sp</item>
+        <item name="android:textColor">@color/md_theme_primary</item>
+    </style>
+    <style name="TripActionRow">
+        <item name="android:background">@drawable/preview_interactive</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+    </style>
+</resources>

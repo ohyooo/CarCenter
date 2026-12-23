@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dev_live_placeholder">—</string>
+    <string name="dev_live_tab">%1$s\n%2$s</string>
+    <string name="dev_live_ok">新读数</string>
+    <string name="dev_live_cached">缓存读数</string>
+    <string name="dev_live_waiting">等待回报</string>
+    <string name="dev_live_missing">未取得读数</string>
+    <string name="dev_live_denied">无读取权限</string>
+    <string name="dev_live_unsupported">不支持</string>
+    <string name="dev_live_invalid">读数异常</string>
+    <string name="dev_live_error">读取失败</string>
+    <string name="dev_live_cached_value">%1$s（缓存）</string>
+    <string name="dev_live_number">%1$s %2$s</string>
+    <string name="dev_live_net_count_label">已返回统计的网络接口数</string>
+    <string name="dev_live_tasks_label">可运行任务数</string>
+    <string name="dev_live_load_values">%1$s / %2$s / %3$s</string>
+</resources>

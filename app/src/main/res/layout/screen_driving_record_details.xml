@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/PreviewScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:scrollbars="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout
+                style="@style/PreviewCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="144dp"
+                android:padding="16dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <TextView
+                        style="@style/TripQuiet"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/trip_drive_date"
+                        android:layout_weight="1"
+                        android:text="@string/trip_drive1_date" />
+                    <TextView
+                        style="@style/TripQuiet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/trip_drive_completeness"
+                        android:text="@string/trip_record_state" />
+                </LinearLayout>
+                <Space
+                    android:layout_width="1dp"
+                    android:layout_height="8dp"
+                    android:importantForAccessibility="no" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/md_theme_outlineVariant"
+                    android:importantForAccessibility="no" />
+                <Space
+                    android:layout_width="1dp"
+                    android:layout_height="10dp"
+                    android:importantForAccessibility="no" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:baselineAligned="false">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical">
+                        <TextView
+                            style="@style/TripQuiet"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/trip_drive_distance_label" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+                            <TextView
+                                style="@style/TripMedium"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:id="@+id/trip_drive_distance_value"
+                                android:text="@string/trip_dash" />
+                            <TextView
+                                style="@style/TripQuiet"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:id="@+id/trip_drive_distance_unit"
+                                android:layout_marginStart="6dp"
+                                android:text="@string/trip_drive_distance_unit" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical">
+                        <TextView
+                            style="@style/TripQuiet"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/trip_duration_label" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+                            <TextView
+                                style="@style/TripMedium"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:id="@+id/trip_duration_value"
+                                android:text="@string/trip_dash" />
+                            <TextView
+                                style="@style/TripQuiet"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:id="@+id/trip_duration_unit"
+                                android:layout_marginStart="6dp"
+                                android:text="@string/trip_duration_unit" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical">
+                        <TextView
+                            style="@style/TripQuiet"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/trip_drive_consumption_label" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+                            <TextView
+                                style="@style/TripMedium"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:id="@+id/trip_drive_consumption_value"
+                                android:text="@string/trip_dash" />
+                            <TextView
+                                style="@style/TripQuiet"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:id="@+id/trip_drive_consumption_unit"
+                                android:layout_marginStart="6dp"
+                                android:text="@string/trip_drive_consumption_unit" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="12dp"
+                android:importantForAccessibility="no" />
+            <LinearLayout
+                style="@style/PreviewCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="0dp">
+                <TextView
+                    android:id="@+id/trip_record_validation_notice"
+                    style="@style/TripQuiet"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:text="@string/record_detail_empty" />
+                <LinearLayout
+                    style="@style/TripActionRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:id="@+id/trip_behaviour"
+                    android:minHeight="76dp"
+                    android:tag="DRIVING_RECORD_METRICS">
+                    <TextView
+                        style="@style/TripTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/trip_behaviour" />
+                    <TextView
+                        style="@style/TripQuiet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/trip_behaviour_detail"
+                        android:gravity="end|center_vertical"
+                        android:layout_marginEnd="12dp"
+                        android:text="@string/trip_behaviour_detail" />
+                    <TextView
+                        style="@style/TripArrow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/trip_behaviour_arrow"
+                        android:importantForAccessibility="no"
+                        android:text="@string/trip_chevron" />
+                </LinearLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/md_theme_outlineVariant"
+                    android:importantForAccessibility="no" />
+                <LinearLayout
+                    style="@style/TripActionRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:id="@+id/trip_shifts"
+                    android:minHeight="76dp"
+                    android:tag="DRIVING_RECORD_EVENTS">
+                    <TextView
+                        style="@style/TripTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/trip_shifts" />
+                    <TextView
+                        style="@style/TripQuiet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/trip_shifts_detail"
+                        android:gravity="end|center_vertical"
+                        android:layout_marginEnd="12dp"
+                        android:text="@string/trip_shifts_detail" />
+                    <TextView
+                        style="@style/TripArrow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/trip_shifts_arrow"
+                        android:importantForAccessibility="no"
+                        android:text="@string/trip_chevron" />
+                </LinearLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/md_theme_outlineVariant"
+                    android:importantForAccessibility="no" />
+                <LinearLayout
+                    style="@style/TripActionRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:id="@+id/trip_route"
+                    android:minHeight="76dp"
+                    android:tag="DRIVING_RECORD_ROUTE">
+                    <TextView
+                        style="@style/TripTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/trip_route" />
+                    <TextView
+                        style="@style/TripQuiet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/trip_route_detail"
+                        android:gravity="end|center_vertical"
+                        android:layout_marginEnd="12dp"
+                        android:text="@string/trip_route_detail" />
+                    <TextView
+                        style="@style/TripArrow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/trip_route_arrow"
+                        android:importantForAccessibility="no"
+                        android:text="@string/trip_chevron" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

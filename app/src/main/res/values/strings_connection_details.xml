@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="st_wifi_details">Wi-Fi 详情</string>
+    <string name="st_bluetooth_details">蓝牙详情</string>
+    <string name="st_connection_details">详情 ›</string>
+    <string name="st_connection_reading">正在读取 Android 本机信息…</string>
+    <string name="st_connection_offline">离线审阅未读取本机信息</string>
+    <string name="st_connection_denied">Android 拒绝读取此信息。不会尝试绕过权限。</string>
+    <string name="st_connection_unsupported">此设备未提供对应的 Android 服务或适配器。</string>
+    <string name="st_connection_failed">本次读取失败，请返回后重新打开详情。</string>
+    <string name="st_connection_unavailable">系统未返回可用信息。</string>
+</resources>

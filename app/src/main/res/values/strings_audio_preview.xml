@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="audio_review_binding" type="id" />
+
+    <dimen name="preview_fm_footer_height">76dp</dimen>
+    <style name="AudioAction" parent="PreviewButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:enabled">false</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+    <string name="audio_needs_session">未连接车辆，暂无音响读数</string>
+    <string name="audio_device_unsupported">当前设备不适用原厂音响读取</string>
+    <string name="audio_permission_denied">原厂音响读取或本次操作被拒绝</string>
+    <string name="audio_refresh">读取已播放 FM</string>
+    <string name="audio_details">查看详情</string>
+    <string name="audio_presets">查看已有预设</string>
+    <string name="audio_stations">查看已有台表</string>
+    <string name="audio_refresh_first">只读取已播放的 FM；不会切换音源</string>
+    <string name="audio_existing_service_unavailable">未连接到已运行的 FM 服务；不会启动原厂音响</string>
+    <string name="audio_refresh_unavailable">暂不主动读取</string>
+    <string name="audio_active_reads_paused">台名和广播文字只显示已确认的回报。停车后可手动读取；预设和台表仅查看已有缓存，不扫台。</string>
+    <string name="audio_station_name">读取台名</string>
+    <string name="audio_text_a">读取文字 A</string>
+    <string name="audio_text_b">读取文字 B</string>
+    <string name="audio_program_text_a">A：%1$s</string>
+    <string name="audio_program_text_b">B：%1$s</string>
+    <string name="audio_text_confirmation">当前 FM：%1$s。请在安全停车后确认，只读取当前电台，不切换音源、不搜台。</string>
+    <string name="audio_text_expired">文字读取确认已失效，请重新读取当前 FM</string>
+    <string name="audio_text_received">已收到当前 FM 的文字回报</string>
+    <string name="audio_published_only">此页只显示已收到的资料，不主动查询原厂音响</string>
+    <string name="audio_pending_read">读取中；不会切换音源</string>
+    <string name="audio_pending_step">已提交单步调台，等待回读，勿重复操作</string>
+    <string name="audio_request_not_sent">请求未受理，未发送音响操作</string>
+    <string name="audio_state_changed">音响或车辆条件已变化，请重新读取</string>
+    <string name="audio_ready">已取得音响报告；不代表正在出声</string>
+    <string name="audio_no_current_source">当前音源或播放条件未确认</string>
+    <string name="audio_read_only">保留已获准读数；当前条件不开放调台</string>
+    <string name="audio_waiting_confirmation">未确认结果，请重新读取；不会补发</string>
+    <string name="audio_tune_feedback">已读到匹配方向的新频率</string>
+    <string name="audio_active_reply">收到匹配回报；原厂通知没有请求编号</string>
+    <string name="audio_cache_only">既有列表缓存，仅供查看</string>
+    <string name="audio_parking_confirm">仅限安全停车后确认。保持当前音源，不切换音源或自动搜台。</string>
+    <string name="audio_current">当前：%1$s %2$s</string>
+    <string name="audio_step_expired">调台确认已失效，请重新读取并确认</string>
+    <string name="audio_source_frequency">%1$s · 当前频率</string>
+    <string name="audio_khz">kHz</string>
+    <string name="audio_text_detail">文字 %1$s：%2$s</string>
+    <string name="audio_db_signal">%1$s dB（SDK 信号尺度）</string>
+    <string name="audio_read_power">电源报告</string>
+    <string name="audio_read_volume">主通道音量／上限</string>
+    <string name="audio_read_mute">静音设置</string>
+    <string name="audio_read_cache">原厂设置缓存，不是当前测量</string>
+    <string name="audio_read_event">独立事件，不作为当前值</string>
+    <string name="audio_usb_paused">USB 音乐暂缓：不枚举媒体、不播放文件</string>
+    <string name="audio_no_field">本次未取得该字段</string>
+    <string name="audio_tune_confirmation_context">%1$s\n\n%2$s</string>
+</resources>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/PreviewDialogTall"
+    tools:theme="@style/AppTheme">
+    <TextView
+        android:id="@+id/dialog_title"
+        style="@style/PreviewDialogTitle"
+        android:text="@string/dialog_log_upload_failure_title" />
+
+    <ScrollView
+        android:id="@+id/dialog_scroll"
+        style="@style/PreviewDialogBodyViewport">
+        <LinearLayout style="@style/PreviewDialogContent">
+            <TextView
+                style="@style/PreviewDialogLabel"
+                android:text="@string/dlg_file_name"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:id="@+id/dialog_filename"
+                style="@style/PreviewDialogValue"
+                android:text="@string/dialog_log_upload_failure_filename"
+                android:layout_marginBottom="4dp" />
+
+            <View style="@style/PreviewDialogDivider" />
+
+            <TextView
+                style="@style/PreviewDialogLabel"
+                android:text="@string/dlg_failure_reason"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:id="@+id/dialog_failure"
+                style="@style/PreviewDialogValue"
+                android:text="@string/dialog_log_upload_failure_reason" />
+
+            <View style="@style/PreviewDialogDivider" />
+
+            <TextView
+                style="@style/PreviewDialogLabel"
+                android:text="@string/dlg_failure_time"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:id="@+id/dialog_failure_time"
+                style="@style/PreviewDialogValue"
+                android:text="@string/dialog_log_upload_failure_time" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout style="@style/PreviewDialogFooter">
+        <Button
+            android:id="@+id/dialog_cancel"
+            style="@style/PreviewDialogAction"
+            android:tag="back"
+            android:text="@string/dlg_back" />
+
+        <Button
+            android:id="@+id/dialog_confirm"
+            style="@style/PreviewDialogMainAction"
+            android:tag="confirm"
+            android:text="@string/dlg_retry" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_connect">连接车机</string>
+    <string name="live_waiting">等待数据</string>
+    <string name="live_receiving">收到车辆读数</string>
+    <string name="live_system_only">系统有读数，车辆待确认</string>
+    <string name="live_start_failed">未能启动读取会话</string>
+    <string name="live_oem_grant">本应用厂商权限：%1$s；服务返回另行确认</string>
+    <string name="live_granted">已授权</string>
+    <string name="live_denied">访问被拒</string>
+    <string name="live_undeclared">未声明</string>
+    <string name="live_permission_unknown">尚未确认</string>
+    <string name="live_offline_detail">尚未启动读取</string>
+    <string name="live_measure_accepted">已提交读取请求，等待实际回报</string>
+    <string name="live_measure_unavailable">当前无法提交读取请求</string>
+    <string name="live_update_not_checked">尚未检查更新</string>
+</resources>

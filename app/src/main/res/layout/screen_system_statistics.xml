@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/PreviewScreen"
+    android:id="@+id/dev_stats_screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:theme="@style/AppTheme">
+    <LinearLayout
+        style="@style/PreviewCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:minHeight="64dp"
+        android:gravity="center_vertical">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/dev_root_setting"
+            android:textColor="@color/md_theme_onSurface"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_weight="1" />
+        <TextView
+            android:id="@+id/dev_root_setting_value"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/dev_root_allowed"
+            android:textColor="@color/md_theme_onSurfaceVariant"
+            android:textSize="19sp"
+            android:layout_weight="1" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/dev_root_capability"
+            android:textColor="@color/md_theme_onSurfaceVariant"
+            android:textSize="18sp"
+            android:layout_weight="1" />
+        <TextView
+            android:id="@+id/dev_root_capability_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/dev_root_verified_example"
+            android:textColor="@color/md_theme_onSurface"
+            android:textSize="19sp" />
+    </LinearLayout>
+    <ScrollView
+        android:id="@+id/dev_stats_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="vertical"
+        android:fillViewport="true"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/preview_card">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+            <TextView
+                android:id="@+id/dev_stats_example"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/dev_stats_preview"
+                android:textColor="@color/md_theme_onSurfaceVariant"
+                android:textSize="17sp" />
+            <TextView
+                android:id="@+id/dev_stats_ordinary_values"
+                style="@style/PreviewHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:saveEnabled="false"
+                tools:text="@string/dev_live_placeholder" />
+            <TextView
+                style="@style/PreviewStatsHeading"
+                android:text="@string/dev_group_net" />
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/PreviewStatsMetricRow">
+                <TextView
+                    style="@style/PreviewStatsMetricLabel"
+                    android:text="@string/dev_live_net_count_label" />
+                <TextView
+                    style="@style/PreviewStatsMetricValue"
+                    android:id="@+id/dev_stats_interfaces_value"
+                    android:text="@string/dev_stats_interfaces_value" />
+            </LinearLayout>
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/PreviewStatsMetricRow">
+                <TextView
+                    style="@style/PreviewStatsMetricLabel"
+                    android:text="@string/dev_stats_mounts_label" />
+                <TextView
+                    style="@style/PreviewStatsMetricValue"
+                    android:id="@+id/dev_stats_mounts_value"
+                    android:text="@string/dev_stats_mounts_value" />
+            </LinearLayout>
+            <TextView
+                style="@style/PreviewStatsHeading"
+                android:text="@string/dev_group_kernel" />
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/PreviewStatsMetricRow">
+                <TextView
+                    style="@style/PreviewStatsMetricLabel"
+                    android:text="@string/dev_stats_online_label" />
+                <TextView
+                    style="@style/PreviewStatsMetricValue"
+                    android:id="@+id/dev_stats_online_value"
+                    android:text="@string/dev_stats_online_value" />
+            </LinearLayout>
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/PreviewStatsMetricRow">
+                <TextView
+                    style="@style/PreviewStatsMetricLabel"
+                    android:text="@string/dev_stats_vm_label" />
+                <TextView
+                    style="@style/PreviewStatsMetricValue"
+                    android:id="@+id/dev_stats_vm_value"
+                    android:text="@string/dev_stats_vm_value" />
+            </LinearLayout>
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/PreviewStatsMetricRow">
+                <TextView
+                    style="@style/PreviewStatsMetricLabel"
+                    android:text="@string/dev_stats_disk_label" />
+                <TextView
+                    style="@style/PreviewStatsMetricValue"
+                    android:id="@+id/dev_stats_disk_value"
+                    android:text="@string/dev_stats_disk_value" />
+            </LinearLayout>
+            <TextView
+                style="@style/PreviewStatsHeading"
+                android:text="@string/dev_group_cpu" />
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/PreviewStatsMetricRow">
+                <TextView
+                    style="@style/PreviewStatsMetricLabel"
+                    android:text="@string/dev_stats_ticks_label" />
+                <TextView
+                    style="@style/PreviewStatsMetricValue"
+                    android:id="@+id/dev_stats_ticks_value"
+                    android:text="@string/dev_stats_ticks_value" />
+            </LinearLayout>
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/PreviewStatsMetricRow">
+                <TextView
+                    style="@style/PreviewStatsMetricLabel"
+                    android:text="@string/dev_stats_busy_label" />
+                <TextView
+                    style="@style/PreviewStatsMetricValue"
+                    android:id="@+id/dev_stats_busy_value"
+                    android:text="@string/dev_stats_busy_value" />
+            </LinearLayout>
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/PreviewStatsMetricRow">
+                <TextView
+                    style="@style/PreviewStatsMetricLabel"
+                    android:text="@string/dev_stats_mem_label" />
+                <TextView
+                    style="@style/PreviewStatsMetricValue"
+                    android:id="@+id/dev_stats_mem_value"
+                    android:text="@string/dev_stats_mem_value" />
+            </LinearLayout>
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/PreviewStatsMetricRow">
+                <TextView
+                    style="@style/PreviewStatsMetricLabel"
+                    android:text="@string/dev_stats_load_label" />
+                <TextView
+                    style="@style/PreviewStatsMetricValue"
+                    android:id="@+id/dev_stats_load_value"
+                    android:text="@string/dev_stats_load_value" />
+            </LinearLayout>
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/PreviewStatsMetricRow">
+                <TextView
+                    style="@style/PreviewStatsMetricLabel"
+                    android:text="@string/dev_live_tasks_label" />
+                <TextView
+                    style="@style/PreviewStatsMetricValue"
+                    android:id="@+id/dev_stats_tasks_value"
+                    android:text="@string/dev_stats_tasks_value" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <Button
+        style="@style/PreviewButton"
+        android:id="@+id/dev_refresh_stats"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
+        android:layout_marginTop="12dp"
+        android:text="@string/dev_refresh_stats"
+        android:background="@drawable/dlg_primary_action"
+        android:textColor="@color/dlg_primary_label" />
+</LinearLayout>

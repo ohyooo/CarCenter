@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/StScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:layout_width="664dp"
+    tools:layout_height="388dp">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="false"
+        android:scrollbars="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:baselineAligned="false">
+                <LinearLayout
+                    style="@style/StCard"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:minHeight="120dp"
+                    android:gravity="center_vertical">
+                    <TextView
+                        style="@style/StBody"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_uptime_label" />
+                    <TextView
+                        style="@style/StNumber"
+                        android:id="@+id/st_uptime"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_uptime"
+                        android:gravity="end|center_vertical"
+                        android:layout_marginTop="6dp"
+                        tools:text="@string/st_uptime" />
+                </LinearLayout>
+                <Space
+                    android:layout_width="12dp"
+                    android:layout_height="1dp"
+                    android:importantForAccessibility="no" />
+                <LinearLayout
+                    style="@style/StCard"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:minHeight="120dp"
+                    android:gravity="center_vertical">
+                    <TextView
+                        style="@style/StBody"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_space_label" />
+                    <TextView
+                        style="@style/StNumber"
+                        android:id="@+id/st_space"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_space"
+                        android:gravity="end|center_vertical"
+                        android:layout_marginTop="6dp"
+                        tools:text="@string/st_space" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="12dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="48dp">
+                    <TextView
+                        style="@style/StHeading"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_ram_title"
+                        android:layout_weight="1" />
+                    <TextView
+                        style="@style/StMuted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_live_public_read" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="64dp">
+                    <TextView
+                        style="@style/StReadoutLabel"
+                        android:text="@string/st_total_mem_label" />
+                    <TextView
+                        style="@style/StReadoutValue"
+                        android:id="@+id/st_total_mem"
+                        android:text="@string/st_placeholder_mib"
+                        tools:text="@string/st_placeholder_mib" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="64dp">
+                    <TextView
+                        style="@style/StReadoutLabel"
+                        android:text="@string/st_free_mem_label" />
+                    <TextView
+                        style="@style/StReadoutValue"
+                        android:id="@+id/st_free_mem"
+                        android:text="@string/st_placeholder_mib"
+                        tools:text="@string/st_placeholder_mib" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="64dp">
+                    <TextView
+                        style="@style/StReadoutLabel"
+                        android:text="@string/st_low_mem_label" />
+                    <TextView
+                        style="@style/StReadoutValue"
+                        android:id="@+id/st_low_mem"
+                        android:text="@string/st_placeholder"
+                        tools:text="@string/st_placeholder" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="12dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="48dp">
+                    <TextView
+                        style="@style/StHeading"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_traffic_title"
+                        android:layout_weight="1" />
+                    <TextView
+                        style="@style/StMuted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_live_traffic_scope" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="60dp">
+                    <TextView
+                        style="@style/StReadoutLabel"
+                        android:text="@string/st_rx_bytes_label" />
+                    <TextView
+                        style="@style/StReadoutValue"
+                        android:id="@+id/st_rx_bytes"
+                        android:text="@string/st_placeholder_bytes"
+                        tools:text="@string/st_placeholder_bytes" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="60dp">
+                    <TextView
+                        style="@style/StReadoutLabel"
+                        android:text="@string/st_tx_bytes_label" />
+                    <TextView
+                        style="@style/StReadoutValue"
+                        android:id="@+id/st_tx_bytes"
+                        android:text="@string/st_placeholder_bytes"
+                        tools:text="@string/st_placeholder_bytes" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="12dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="48dp">
+                    <TextView
+                        style="@style/StHeading"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_thermal_title"
+                        android:layout_weight="1" />
+                    <TextView
+                        style="@style/StMuted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_live_thermal_scope" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="60dp">
+                    <TextView
+                        style="@style/StReadoutLabel"
+                        android:text="@string/st_zone_name_label" />
+                    <TextView
+                        style="@style/StReadoutValue"
+                        android:id="@+id/st_zone_name"
+                        android:text="@string/st_placeholder"
+                        tools:text="@string/st_placeholder" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="60dp">
+                    <TextView
+                        style="@style/StReadoutLabel"
+                        android:text="@string/st_zone_reading_label" />
+                    <TextView
+                        style="@style/StReadoutValue"
+                        android:id="@+id/st_zone_reading"
+                        android:text="@string/st_zone_reading_value"
+                        tools:text="@string/st_zone_reading_value" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

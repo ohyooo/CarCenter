@@ -1,0 +1,38 @@
+<resources>
+    <dimen name="preview_navigation_rail_width">104dp</dimen>
+    <dimen name="preview_navigation_rail_row_height">64dp</dimen>
+    <item type="id" name="rail_drive"/>
+    <item type="id" name="rail_vehicle"/>
+    <item type="id" name="rail_trip"/>
+    <item type="id" name="rail_fm"/>
+    <item type="id" name="rail_settings"/>
+    <item type="id" name="rail_driving_signals"/>
+    <item type="id" name="rail_climate"/>
+    <item type="id" name="rail_power"/>
+    <item type="id" name="rail_lighting"/>
+    <item type="id" name="rail_vehicle_more"/>
+    <item type="id" name="rail_trip_a"/>
+    <item type="id" name="rail_driving_records"/>
+    <item type="id" name="rail_trip_more"/>
+    <item type="id" name="rail_broadcast"/>
+    <item type="id" name="rail_digital_radio"/>
+    <item type="id" name="rail_media"/>
+    <item type="id" name="rail_audio_settings"/>
+    <item type="id" name="rail_audio_more"/>
+    <item type="id" name="rail_camera"/>
+    <item type="id" name="rail_parking_preview"/>
+    <item type="id" name="rail_camera_link"/>
+    <item type="id" name="rail_head_unit"/>
+    <item type="id" name="rail_network_projection"/>
+    <item type="id" name="rail_display"/>
+    <item type="id" name="rail_resources"/>
+    <item type="id" name="rail_sensors"/>
+    <item type="id" name="rail_vehicle_records"/>
+    <item type="id" name="rail_head_unit_more"/>
+    <item type="id" name="rail_connection"/>
+    <item type="id" name="rail_background"/>
+    <item type="id" name="rail_permissions"/>
+    <item type="id" name="rail_settings_camera_link"/>
+    <item type="id" name="rail_update"/>
+    <item type="id" name="rail_developer"/>
+</resources>

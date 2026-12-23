@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_gear_debug_setting">推测挡位 · 调试</string>
+    <string name="drive_gear_debug_setting_note">车主实测标定：1500 rpm 下，1–6 挡分别为 5 / 15 / 25 / 45 / 55 / 65 km/h。仅供调试，不代表实际挡位。</string>
+    <string name="drive_gear_debug_placeholder">推测挡位：—</string>
+    <string name="drive_gear_debug_value">推测挡位：%1$d 挡</string>
+    <string name="drive_gear_debug_rpm_placeholder">转速：—</string>
+    <string name="drive_gear_debug_fuel_placeholder">瞬时油耗表显：—</string>
+    <string name="drive_gear_debug_rpm">转速：%1$s</string>
+    <string name="drive_gear_debug_fuel">瞬时油耗表显：%1$s</string>
+    <string name="drive_gear_debug_missing">— · %1$s</string>
+    <string name="drive_gear_debug_waiting">未取得同帧实时车速、转速</string>
+    <string name="drive_gear_debug_off">挡位推测已关闭</string>
+    <string name="drive_gear_debug_reverse">已收到倒挡回报，不推测</string>
+    <string name="drive_gear_debug_mt_only">仅在原厂回报为手动挡时推测</string>
+    <string name="drive_gear_debug_shift_unknown">未取得非倒挡回报</string>
+    <string name="drive_gear_debug_low_speed">车速过低或转速不足，不推测</string>
+    <string name="drive_gear_debug_mismatch">当前转速与车速之比不匹配标定</string>
+    <string name="drive_gear_debug_stabilizing">正在确认比值是否稳定</string>
+    <string name="drive_gear_debug_reference">按车主路测值估计；离合分离或打滑时不可靠</string>
+</resources>

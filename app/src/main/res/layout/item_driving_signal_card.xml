@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/PreviewCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="188dp"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/signal_title"
+        style="@style/DriveLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:text="@string/drive_shift" />
+
+    <LinearLayout
+        android:id="@+id/signal_reading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:layout_marginBottom="18dp"
+        android:baselineAligned="true"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/signal_value"
+            style="@style/DriveNumber"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="@string/drive_dash"
+            android:textSize="48sp" />
+
+        <TextView
+            android:id="@+id/signal_unit"
+            style="@style/DriveUnit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/drive_kph"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <ViewStub
+        android:id="@+id/turn_indicators_stub"
+        android:layout="@layout/item_driving_turn_indicators"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:layout_marginBottom="18dp" />
+
+    <TextView
+        android:id="@+id/signal_state"
+        style="@style/PreviewHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/drive_not_read" />
+    <ViewStub
+        android:id="@+id/drive_gear_debug_stub"
+        android:layout="@layout/item_drive_gear_debug"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" />
+</LinearLayout>

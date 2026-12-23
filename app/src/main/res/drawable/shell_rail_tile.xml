@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <inset android:insetLeft="8dp" android:insetRight="8dp" android:insetTop="8dp" android:insetBottom="8dp">
+            <shape><corners android:radius="14dp"/><solid android:color="@color/md_theme_surfaceContainerHighest"/></shape>
+        </inset>
+    </item>
+    <item android:state_activated="true">
+        <inset android:insetLeft="8dp" android:insetRight="8dp" android:insetTop="8dp" android:insetBottom="8dp">
+            <shape><corners android:radius="14dp"/><solid android:color="@color/md_theme_primaryContainer"/></shape>
+        </inset>
+    </item>
+    <item android:drawable="@android:color/transparent"/>
+</selector>

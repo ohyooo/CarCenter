@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/PreviewScreen"
+    android:orientation="vertical"
+    android:baselineAligned="false"
+    tools:theme="@style/AppTheme">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:baselineAligned="false"
+        android:background="@color/md_theme_surfaceContainer">
+        <Button
+            android:id="@+id/preview_close"
+            style="@style/PreviewDialogAction"
+            android:layout_width="88dp"
+            android:tag="back"
+            android:minWidth="56dp"
+            android:text="@string/dlg_close"
+            android:textColor="@color/md_theme_primary" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="32dp"
+            android:background="@color/md_theme_outlineVariant"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/preview_title"
+            style="@style/PreviewDialogTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/dlg_preview_title"
+            android:layout_weight="1"
+            android:layout_marginStart="16dp" />
+
+        <TextView
+            android:id="@+id/preview_video_status"
+            style="@style/PreviewDialogBody"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/dlg_waiting"
+            android:gravity="end|center_vertical"
+            android:maxLines="2" android:ellipsize="end"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="16dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+        <FrameLayout
+            android:id="@+id/preview_video_area"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/black">
+            <ViewStub android:id="@+id/preview_live_surface"
+                android:layout_width="match_parent" android:layout_height="match_parent"
+                android:layout="@layout/surface_camera_preview" />
+            <TextView
+                android:id="@+id/preview_reason"
+                style="@style/PreviewDialogBody"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:text="@string/dlg_video_reason"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:background="@android:color/black"
+                android:padding="16dp"
+                android:textColor="@android:color/white" />
+        </FrameLayout>
+        <LinearLayout
+            android:id="@+id/rear_modes"
+            android:layout_width="112dp"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <Button
+                android:id="@+id/rear_wide"
+                style="@style/PreviewDialogAction"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:enabled="false"
+                android:filterTouchesWhenObscured="true"
+                android:soundEffectsEnabled="false"
+                android:text="@string/camera_view_wide" />
+            <Button
+                android:id="@+id/rear_normal"
+                style="@style/PreviewDialogAction"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:enabled="false"
+                android:filterTouchesWhenObscured="true"
+                android:soundEffectsEnabled="false"
+                android:text="@string/camera_view_normal" />
+            <Button
+                android:id="@+id/rear_top"
+                style="@style/PreviewDialogAction"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:enabled="false"
+                android:filterTouchesWhenObscured="true"
+                android:soundEffectsEnabled="false"
+                android:text="@string/camera_view_top" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

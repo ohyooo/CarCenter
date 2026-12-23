@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_left_turn_placeholder">左　—</string>
+    <string name="drive_right_turn_placeholder">右　—</string>
+</resources>

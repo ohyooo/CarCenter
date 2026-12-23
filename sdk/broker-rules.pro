@@ -1,0 +1,2 @@
+-keep enum com.ohyooo.my16ada.sdk.SystemRequest { *; }
+-keep enum com.ohyooo.my16ada.sdk.AccessStatus { *; }

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/StScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:layout_width="664dp"
+    tools:layout_height="388dp">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="false"
+        android:scrollbars="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="112dp"
+                android:gravity="center_vertical">
+                <TextView
+                    style="@style/StMuted"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_fuel_records_label" />
+                <TextView
+                    style="@style/StNumber"
+                    android:id="@+id/st_record_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_trip_a_data"
+                    android:layout_marginTop="6dp" />
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="12dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="48dp">
+                    <TextView
+                        style="@style/StHeading"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_confirmed_values_title"
+                        android:layout_weight="1" />
+                    <TextView
+                        style="@style/StMuted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_data_placeholder" />
+                </LinearLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/md_theme_outlineVariant"
+                    android:importantForAccessibility="no" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="72dp">
+                    <TextView
+                        style="@style/StMuted"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_trip_mileage_label"
+                        android:layout_weight="1" />
+                    <TextView
+                        style="@style/StBody"
+                        android:id="@+id/st_trip_mileage"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_trip_mileage_value"
+                        android:layout_weight="1"
+                        android:gravity="end|center_vertical"
+                        tools:text="@string/st_trip_mileage_value" />
+                </LinearLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/md_theme_outlineVariant"
+                    android:importantForAccessibility="no" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="72dp">
+                    <TextView
+                        style="@style/StMuted"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_trip_consumption_label"
+                        android:layout_weight="1" />
+                    <TextView
+                        style="@style/StBody"
+                        android:id="@+id/st_trip_consumption"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_trip_consumption_value"
+                        android:layout_weight="1"
+                        android:gravity="end|center_vertical"
+                        tools:text="@string/st_trip_consumption_value" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/StScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:layout_width="664dp"
+    tools:layout_height="388dp">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="false"
+        android:scrollbars="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="88dp"
+                android:gravity="center_vertical">
+                <Switch
+                    style="@style/StSettingsSwitch"
+                    android:id="@+id/st_launch_at_boot"
+                    android:text="@string/st_launch_at_boot_label"
+                    android:checked="false"
+                    android:focusable="true" />
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StSettingsLink"
+                android:id="@+id/st_retention"
+                android:minHeight="88dp"
+                android:layout_marginTop="12dp"
+                android:tag="CHOOSE_BACKGROUND_RETENTION">
+                <TextView
+                    style="@style/StSettingsLinkLabel"
+                    android:text="@string/st_retention_label" />
+                <TextView
+                    style="@style/StBody"
+                    android:id="@+id/st_retention_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_not_read"
+                    android:gravity="end|center_vertical" />
+                <TextView style="@style/StSettingsChevron" />
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="140dp"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical">
+                <TextView
+                    style="@style/StHeading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_policy" />
+                <TextView
+                    style="@style/StBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_background_help"
+                    android:layout_marginTop="12dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

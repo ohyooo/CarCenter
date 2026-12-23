@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="PreviewDialogPanel" parent="PreviewScreen">
+        <item name="android:padding">24dp</item>
+        <item name="android:background">@drawable/preview_dialog</item>
+    </style>
+    <style name="PreviewDialogShort" parent="PreviewDialogPanel">
+        <item name="android:layout_width">560dp</item>
+        <item name="android:layout_height">288dp</item>
+    </style>
+    <style name="PreviewDialogTall" parent="PreviewDialogPanel">
+        <item name="android:layout_width">608dp</item>
+        <item name="android:layout_height">400dp</item>
+    </style>
+    <style name="PreviewDialogTitle" parent="PreviewTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">36dp</item>
+    </style>
+    <style name="PreviewDialogBodyViewport">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="android:fillViewport">true</item>
+        <item name="android:scrollbars">vertical</item>
+        <item name="android:fadingEdgeLength">0dp</item>
+    </style>
+    <style name="PreviewDialogContent">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+    <style name="PreviewDialogBody">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/md_theme_onSurfaceVariant</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+    <style name="PreviewDialogValue" parent="PreviewDialogBody">
+        <item name="android:textColor">@color/md_theme_onSurface</item>
+    </style>
+    <style name="PreviewDialogLabel" parent="PreviewHint">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="PreviewDialogFooter">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">end|center_vertical</item>
+        <item name="android:baselineAligned">false</item>
+    </style>
+    <style name="PreviewDialogAction" parent="PreviewButton">
+        <item name="android:minHeight">64dp</item>
+        <item name="android:minWidth">112dp</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textColor">@color/dlg_secondary_label</item>
+    </style>
+    <style name="PreviewDialogMainAction" parent="PreviewDialogAction">
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:minWidth">132dp</item>
+        <item name="android:background">@drawable/dlg_primary_action</item>
+        <item name="android:textColor">@color/dlg_primary_label</item>
+    </style>
+    <style name="PreviewDialogDangerAction" parent="PreviewDialogMainAction">
+        <item name="android:background">@drawable/dlg_danger_action</item>
+        <item name="android:textColor">@color/dlg_danger_label</item>
+    </style>
+    <style name="PreviewDialogOption">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:textColor">@color/md_theme_onSurface</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:background">@drawable/dlg_radio_row</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:button">@drawable/dlg_radio_button</item>
+    </style>
+    <style name="PreviewDialogDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:background">@color/md_theme_outlineVariant</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+</resources>

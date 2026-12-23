@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/PreviewScreen"
+    android:id="@+id/dev_file_screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:theme="@style/AppTheme">
+    <LinearLayout
+        style="@style/PreviewCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="10dp"
+        android:minHeight="84dp"
+        android:gravity="center_vertical">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1"
+            android:paddingStart="6dp" android:paddingEnd="0dp">
+            <TextView
+                android:id="@+id/dev_log_file_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/dev_app_log_placeholder"
+                android:textColor="@color/md_theme_onSurface"
+                android:textSize="21sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/dev_log_file_scope"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/dev_file_scope"
+                android:textColor="@color/md_theme_onSurfaceVariant"
+                android:textSize="17sp" />
+        </LinearLayout>
+        <Button
+            android:id="@+id/dev_choose_files"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:minWidth="124dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="@string/dev_choose_files"
+            android:textSize="20sp"
+            android:textColor="@color/md_theme_primary"
+            android:background="@drawable/dev_filter_chip" />
+    </LinearLayout>
+    <ScrollView
+        android:id="@+id/dev_log_content_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="8dp"
+        android:fillViewport="true"
+        android:background="@drawable/preview_card">
+        <TextView
+            android:id="@+id/dev_visible_log_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:text="@string/dev_live_placeholder"
+            android:textColor="@color/md_theme_onSurface"
+            android:textSize="18sp"
+            android:typeface="monospace"
+            android:lineSpacingExtra="4dp"
+            android:textIsSelectable="true"
+            android:saveEnabled="false" />
+    </ScrollView>
+    <ListView
+        android:id="@+id/dev_file_choices"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="8dp"
+        android:choiceMode="multipleChoice"
+        android:background="@drawable/preview_card"
+        android:saveEnabled="false"
+        android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/dev_file_nav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <Button
+            android:id="@+id/dev_log_prev"
+            style="@style/PreviewButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="56dp"
+            android:text="@string/preview_log_previous"
+            android:enabled="false" />
+        <Button
+            android:id="@+id/dev_log_next"
+            style="@style/PreviewButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="56dp"
+            android:text="@string/preview_log_next"
+            android:enabled="false" />
+        <Button
+            android:id="@+id/dev_view_batch"
+            style="@style/PreviewButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="56dp"
+            android:text="@string/dev_view_result"
+            android:visibility="gone" />
+    </LinearLayout>
+    <Button
+        style="@style/PreviewButton"
+        android:id="@+id/dev_upload_file"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
+        android:layout_marginTop="12dp"
+        android:text="@string/dev_upload_file"
+        android:background="@drawable/dlg_primary_action"
+        android:textColor="@color/dlg_primary_label" />
+</LinearLayout>

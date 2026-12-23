@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/PreviewScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <Button
+            style="@style/PreviewButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:id="@+id/trip_factory_tab"
+            android:text="@string/trip_factory_tab"
+            android:minHeight="56dp"
+            android:tag="TRIP_OVERVIEW"
+            android:layout_weight="1"
+            android:background="@drawable/preview_action" />
+        <Space
+            android:layout_width="12dp"
+            android:layout_height="1dp"
+            android:importantForAccessibility="no" />
+        <Button
+            style="@style/PreviewButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:id="@+id/trip_record_tab"
+            android:text="@string/trip_record_tab"
+            android:minHeight="56dp"
+            android:tag="DRIVING_RECORD_HISTORY"
+            android:layout_weight="1"
+            android:background="@drawable/preview_selected" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/trip_record_save_error"
+        style="@style/TripQuiet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:text="@string/record_not_saved"
+        android:visibility="gone" />
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <ListView
+            android:id="@+id/trip_record_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/preview_card"
+            android:scrollbars="vertical" />
+        <TextView
+            android:id="@+id/trip_record_history_empty"
+            style="@style/TripQuiet"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="@string/record_loading" />
+    </FrameLayout>
+</LinearLayout>

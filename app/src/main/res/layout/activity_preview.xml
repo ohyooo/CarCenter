@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    tools:context="com.ohyooo.my16ada.preview.PreviewActivity">
+    <FrameLayout android:id="@+id/chrome" android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <ListView android:id="@+id/navigation_rail"
+            android:layout_width="@dimen/preview_navigation_rail_width" android:layout_height="match_parent"
+            android:layout_gravity="start"
+            android:background="@color/md_theme_surfaceContainer"
+            android:divider="@null" android:dividerHeight="0dp"
+            android:drawSelectorOnTop="true" android:listSelector="@drawable/shell_rail_focus"
+            android:scrollbars="vertical" android:scrollbarStyle="insideOverlay" android:fadeScrollbars="false"
+            tools:listitem="@layout/preview_rail_item" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/preview_navigation_rail_width" android:orientation="vertical">
+            <LinearLayout android:id="@+id/header" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="63dp" android:gravity="center_vertical" android:orientation="horizontal"
+                android:baselineAligned="false">
+                <Button android:id="@+id/back" android:layout_width="wrap_content" android:layout_height="match_parent"
+                    android:singleLine="true"
+                    android:text="@string/shell_back" style="@style/ShellHeaderAction" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                    android:paddingStart="12dp" android:gravity="start|center_vertical" android:orientation="horizontal">
+                    <TextView android:id="@+id/page_title" style="@style/PreviewTitle"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:ellipsize="end" android:singleLine="true" tools:text="行驶" />
+                    <TextView android:id="@+id/home_note" android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" android:layout_marginStart="12dp"
+                        android:ellipsize="end" android:singleLine="true" android:textSize="16sp"
+                        android:textColor="@color/md_theme_onSurfaceVariant" android:text="@string/shell_home_note" />
+                </LinearLayout>
+                <Button android:id="@+id/review" style="@style/ShellHeaderAction"
+                    android:layout_width="wrap_content" android:layout_height="match_parent" android:textSize="16sp"
+                    android:singleLine="true"
+                    android:text="@string/shell_review" android:contentDescription="@string/shell_review_description" />
+                <Button android:id="@+id/session" style="@style/ShellHeaderAction"
+                    android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginEnd="12dp"
+                    android:maxWidth="160dp" android:singleLine="false" android:maxLines="2"
+                    android:ellipsize="end" android:textSize="16sp"
+                    android:gravity="end|center_vertical" android:paddingStart="6dp" android:paddingEnd="6dp"
+                    tools:text="@string/shell_session_placeholder" />
+            </LinearLayout>
+            <View android:layout_width="match_parent" android:layout_height="1dp"
+                android:background="@color/md_theme_outlineVariant" android:importantForAccessibility="no" />
+            <FrameLayout android:id="@+id/content" android:layout_width="match_parent"
+                android:layout_height="0dp" android:layout_weight="1" android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp" android:layout_marginTop="12dp"
+                android:layout_marginBottom="16dp" />
+        </LinearLayout>
+    </FrameLayout>
+    <FrameLayout android:id="@+id/full_page" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:visibility="gone" />
+</FrameLayout>

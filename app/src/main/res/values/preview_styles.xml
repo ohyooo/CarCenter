@@ -1,0 +1,55 @@
+<resources>
+    <style name="PreviewScreen">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+    <style name="PreviewTitle">
+        <item name="android:textSize">26sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/md_theme_onSurface</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+    <style name="PreviewHint">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/md_theme_onSurfaceVariant</item>
+    </style>
+    <style name="PreviewRow">
+        <item name="android:minHeight">72dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/md_theme_onSurface</item>
+    </style>
+    <style name="PreviewSection">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/md_theme_onSurface</item>
+    </style>
+    <style name="PreviewButton">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:minWidth">56dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textColor">@color/md_theme_onSurface</item>
+        <item name="android:background">@drawable/preview_action</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+    <style name="PreviewCard">
+        <item name="android:background">@drawable/preview_card</item>
+        <item name="android:padding">16dp</item>
+    </style>
+    <style name="CameraChoice" parent="PreviewButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:enabled">false</item>
+        <item name="android:gravity">start|center_vertical</item>
+    </style>
+    <style name="PreviewHorizontalDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:background">@color/md_theme_outlineVariant</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+</resources>

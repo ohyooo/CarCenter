@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/StScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:layout_width="664dp"
+    tools:layout_height="388dp">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="false"
+        android:scrollbars="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp">
+                <LinearLayout
+                    style="@style/StSettingsIconLink"
+                    android:id="@+id/st_info_network"
+                    android:tag="NETWORK_AND_AUDIO">
+                    <FrameLayout
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/st_round_surface">
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:src="@drawable/st_icon_network"
+                            android:scaleType="fitCenter"
+                            android:importantForAccessibility="no"
+                            android:contentDescription="@null"
+                            android:layout_gravity="center" />
+                    </FrameLayout>
+                    <Space
+                        android:layout_width="14dp"
+                        android:layout_height="1dp"
+                        android:importantForAccessibility="no" />
+                    <TextView
+                        style="@style/StSettingsLinkLabel"
+                        android:text="@string/st_info_network_label" />
+                    <TextView style="@style/StSettingsChevron" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    style="@style/StSettingsIconLink"
+                    android:id="@+id/st_info_display"
+                    android:tag="DISPLAY_AND_FACTORY_SERVICES">
+                    <FrameLayout
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/st_round_surface">
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:src="@drawable/st_icon_display"
+                            android:scaleType="fitCenter"
+                            android:importantForAccessibility="no"
+                            android:contentDescription="@null"
+                            android:layout_gravity="center" />
+                    </FrameLayout>
+                    <Space
+                        android:layout_width="14dp"
+                        android:layout_height="1dp"
+                        android:importantForAccessibility="no" />
+                    <TextView
+                        style="@style/StSettingsLinkLabel"
+                        android:text="@string/st_info_display_label" />
+                    <TextView style="@style/StSettingsChevron" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    style="@style/StSettingsIconLink"
+                    android:id="@+id/st_info_resources"
+                    android:tag="SYSTEM_RESOURCES">
+                    <FrameLayout
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/st_round_surface">
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:src="@drawable/st_icon_resources"
+                            android:scaleType="fitCenter"
+                            android:importantForAccessibility="no"
+                            android:contentDescription="@null"
+                            android:layout_gravity="center" />
+                    </FrameLayout>
+                    <Space
+                        android:layout_width="14dp"
+                        android:layout_height="1dp"
+                        android:importantForAccessibility="no" />
+                    <TextView
+                        style="@style/StSettingsLinkLabel"
+                        android:text="@string/st_info_resources_label" />
+                    <TextView style="@style/StSettingsChevron" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    style="@style/StSettingsIconLink"
+                    android:id="@+id/st_info_peripheral"
+                    android:tag="SENSORS_AND_PERIPHERALS">
+                    <FrameLayout
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/st_round_surface">
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:src="@drawable/st_icon_peripheral"
+                            android:scaleType="fitCenter"
+                            android:importantForAccessibility="no"
+                            android:contentDescription="@null"
+                            android:layout_gravity="center" />
+                    </FrameLayout>
+                    <Space
+                        android:layout_width="14dp"
+                        android:layout_height="1dp"
+                        android:importantForAccessibility="no" />
+                    <TextView
+                        style="@style/StSettingsLinkLabel"
+                        android:text="@string/st_info_peripheral_label" />
+                    <TextView style="@style/StSettingsChevron" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    style="@style/StSettingsIconLink"
+                    android:id="@+id/st_info_folder"
+                    android:tag="VEHICLE_RECORDS">
+                    <FrameLayout
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/st_round_surface">
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:src="@drawable/st_icon_folder"
+                            android:scaleType="fitCenter"
+                            android:importantForAccessibility="no"
+                            android:contentDescription="@null"
+                            android:layout_gravity="center" />
+                    </FrameLayout>
+                    <Space
+                        android:layout_width="14dp"
+                        android:layout_height="1dp"
+                        android:importantForAccessibility="no" />
+                    <TextView
+                        style="@style/StSettingsLinkLabel"
+                        android:text="@string/st_info_folder_label" />
+                    <TextView style="@style/StSettingsChevron" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="false"
+    android:scrollbars="vertical"
+    tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    tools:layout_width="664dp"
+    tools:layout_height="388dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <LinearLayout
+            style="@style/StCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <Switch
+                style="@style/StSettingsSwitch"
+                android:id="@+id/st_turn_camera_enabled"
+                android:text="@string/st_turn_camera_label"
+                tools:checked="true" />
+            <TextView
+                style="@style/StExplanation"
+                android:layout_marginTop="8dp"
+                android:text="@string/st_turn_camera_pref_description" />
+        </LinearLayout>
+        <LinearLayout
+            style="@style/StCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical">
+            <Switch
+                style="@style/StSettingsSwitch"
+                android:id="@+id/st_camera_power"
+                android:text="@string/st_camera_power"
+                tools:checked="false" />
+            <TextView
+                style="@style/StExplanation"
+                android:layout_marginTop="8dp"
+                android:text="@string/st_camera_power_hint" />
+        </LinearLayout>
+        <LinearLayout
+            style="@style/StCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical">
+            <TextView
+                style="@style/StSettingsHeading"
+                android:text="@string/st_turn_camera_status_heading" />
+            <TextView
+                android:id="@+id/st_turn_camera_status"
+                style="@style/StBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/st_turn_camera_disconnected" />
+            <TextView
+                style="@style/StExplanation"
+                android:layout_marginTop="12dp"
+                android:text="@string/st_turn_camera_limits" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

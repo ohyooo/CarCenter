@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/StScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:layout_width="664dp"
+    tools:layout_height="388dp">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="false"
+        android:scrollbars="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="204dp"
+                android:paddingTop="0dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="48dp">
+                    <TextView
+                        style="@style/StHeading"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_sensors"
+                        android:layout_weight="1" />
+                    <TextView
+                        style="@style/StMuted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_live_sensor_scope" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    android:id="@+id/st_sensor_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="68dp"
+                    android:background="@drawable/st_list_tap"
+                    android:tag="toggle_sensor_sample_details"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <TextView
+                        style="@style/StHeading"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_accelerometer"
+                        android:layout_weight="1" />
+                    <TextView
+                        style="@style/StBody"
+                        android:id="@+id/st_sensor_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_live_no_sample" />
+                    <TextView
+                        style="@style/StMuted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_toggle_sample"
+                        android:layout_marginStart="12dp"
+                        android:textColor="@color/md_theme_primary" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/st_sensor_samples"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="64dp"
+                    android:background="@drawable/st_round_surface">
+                    <TextView
+                        style="@style/StBody"
+                        android:id="@+id/st_x_axis"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_x_axis"
+                        android:layout_weight="1"
+                        android:gravity="center" />
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="38dp"
+                        android:background="@color/md_theme_outlineVariant"
+                        android:importantForAccessibility="no" />
+                    <TextView
+                        style="@style/StBody"
+                        android:id="@+id/st_y_axis"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_y_axis"
+                        android:layout_weight="1"
+                        android:gravity="center" />
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="38dp"
+                        android:background="@color/md_theme_outlineVariant"
+                        android:importantForAccessibility="no" />
+                    <TextView
+                        style="@style/StBody"
+                        android:id="@+id/st_z_axis"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_z_axis"
+                        android:layout_weight="1"
+                        android:gravity="center" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="164dp"
+                android:layout_marginTop="12dp"
+                android:paddingTop="0dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="48dp">
+                    <TextView
+                        style="@style/StHeading"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_usb_devices"
+                        android:layout_weight="1" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <TextView
+                    style="@style/StMuted"
+                    android:id="@+id/st_usb_devices_state"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_usb_empty"
+                    android:minHeight="88dp"
+                    android:gravity="center" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

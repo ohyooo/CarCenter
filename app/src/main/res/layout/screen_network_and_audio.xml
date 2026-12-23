@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/StScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:layout_width="664dp"
+    tools:layout_height="388dp">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="false"
+        android:scrollbars="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="140dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="8dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="48dp">
+                    <TextView
+                        style="@style/StHeading"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_wifi"
+                        android:layout_weight="1" />
+                    <Button
+                        android:id="@+id/st_wifi_details"
+                        android:tag="WIFI_DETAILS"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="56dp"
+                        android:contentDescription="@string/st_wifi_details"
+                        android:text="@string/st_connection_details" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="78dp">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1"
+                        android:paddingStart="0dp"
+                        android:paddingEnd="8dp">
+                        <TextView
+                            style="@style/StMuted"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/st_wifi_oem_label" />
+                        <TextView
+                            style="@style/StHeading"
+                            android:id="@+id/st_wifi_oem"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/st_placeholder"
+                            android:gravity="end|center_vertical"
+                            android:layout_marginTop="6dp" />
+                    </LinearLayout>
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="52dp"
+                        android:background="@color/md_theme_outlineVariant"
+                        android:importantForAccessibility="no" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp">
+                        <TextView
+                            style="@style/StMuted"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/st_wifi_android_label" />
+                        <TextView
+                            style="@style/StHeading"
+                            android:id="@+id/st_wifi_android"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/st_placeholder"
+                            android:gravity="end|center_vertical"
+                            android:layout_marginTop="6dp" />
+                    </LinearLayout>
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="52dp"
+                        android:background="@color/md_theme_outlineVariant"
+                        android:importantForAccessibility="no" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp">
+                        <TextView
+                            style="@style/StMuted"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/st_live_wifi_scope" />
+                        <TextView
+                            style="@style/StHeading"
+                            android:id="@+id/st_wifi_link"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/st_placeholder"
+                            android:gravity="end|center_vertical"
+                            android:layout_marginTop="6dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:minHeight="140dp"
+                android:layout_marginTop="12dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="8dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="48dp">
+                    <TextView
+                        style="@style/StHeading"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_bluetooth"
+                        android:layout_weight="1" />
+                    <Button
+                        android:id="@+id/st_bluetooth_details"
+                        android:tag="BLUETOOTH_DETAILS"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="56dp"
+                        android:contentDescription="@string/st_bluetooth_details"
+                        android:text="@string/st_connection_details" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="78dp">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1"
+                        android:paddingStart="0dp"
+                        android:paddingEnd="8dp">
+                        <TextView
+                            style="@style/StMuted"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/st_live_bt_scope" />
+                        <TextView
+                            style="@style/StHeading"
+                            android:id="@+id/st_bt_power"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/st_placeholder"
+                            android:gravity="end|center_vertical"
+                            android:layout_marginTop="6dp" />
+                    </LinearLayout>
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="52dp"
+                        android:background="@color/md_theme_outlineVariant"
+                        android:importantForAccessibility="no" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp">
+                        <TextView
+                            style="@style/StMuted"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/st_live_hfp_scope" />
+                        <TextView
+                            style="@style/StHeading"
+                            android:id="@+id/st_hfp_link"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/st_placeholder"
+                            android:gravity="end|center_vertical"
+                            android:layout_marginTop="6dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="12dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:minHeight="48dp">
+                    <TextView
+                        style="@style/StHeading"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_stream_title"
+                        android:layout_weight="1" />
+                    <TextView
+                        style="@style/StMuted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_live_read_only" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout style="@style/StReadoutRow">
+                    <TextView
+                        style="@style/StReadoutLabel"
+                        android:text="@string/st_audio_power_label" />
+                    <TextView
+                        style="@style/StReadoutValue"
+                        android:id="@+id/st_audio_power"
+                        android:text="@string/st_placeholder"
+                        tools:text="@string/st_placeholder" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout style="@style/StReadoutRow">
+                    <TextView
+                        style="@style/StReadoutLabel"
+                        android:text="@string/st_stream_level_label" />
+                    <TextView
+                        style="@style/StReadoutValue"
+                        android:id="@+id/st_stream_level"
+                        android:text="@string/st_stream_level_value"
+                        tools:text="@string/st_stream_level_value" />
+                </LinearLayout>
+                <View style="@style/PreviewHorizontalDivider" />
+                <LinearLayout style="@style/StReadoutRow">
+                    <TextView
+                        style="@style/StReadoutLabel"
+                        android:text="@string/st_stream_active_label" />
+                    <TextView
+                        style="@style/StReadoutValue"
+                        android:id="@+id/st_stream_active"
+                        android:text="@string/st_placeholder"
+                        tools:text="@string/st_placeholder" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

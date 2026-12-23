@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="56dp"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:saveEnabled="false">
+    <TextView
+        android:id="@+id/connection_detail_label"
+        style="@style/StMuted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:saveEnabled="false"
+        tools:text="@string/st_wifi_details" />
+    <TextView
+        android:id="@+id/connection_detail_value"
+        style="@style/StBody"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:saveEnabled="false"
+        tools:text="@string/st_placeholder" />
+</LinearLayout>

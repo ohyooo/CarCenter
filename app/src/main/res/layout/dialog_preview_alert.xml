@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/PreviewDialogPanel"
+    android:layout_height="wrap_content">
+
+    <TextView
+        android:id="@+id/alert_title"
+        style="@style/PreviewDialogTitle"
+        android:visibility="gone" />
+
+    <ScrollView style="@style/PreviewDialogBodyViewport">
+        <LinearLayout style="@style/PreviewDialogContent">
+            <TextView
+                android:id="@+id/alert_message"
+                style="@style/PreviewDialogBody"
+                android:visibility="gone" />
+
+            <RadioGroup
+                android:id="@+id/alert_options"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout style="@style/PreviewDialogFooter">
+        <Button
+            android:id="@+id/alert_negative"
+            style="@style/PreviewDialogAction"
+            android:soundEffectsEnabled="false"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/alert_positive"
+            style="@style/PreviewDialogMainAction"
+            android:soundEffectsEnabled="false"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

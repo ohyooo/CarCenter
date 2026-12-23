@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_loading">正在查看本机记录…</string>
+    <string name="record_history_empty">本机暂无驾驶记录</string>
+    <string name="record_history_error">无法打开本机驾驶记录</string>
+    <string name="record_detail_empty">未选择有效驾驶记录</string>
+    <string name="record_partial">记录片段</string>
+    <string name="record_period">%1$s 至 %2$s</string>
+    <string name="record_list_summary">记录片段 · 前台记录 %1$s · 里程未确认</string>
+    <string name="record_duration">%1$d:%2$02d:%3$02d</string>
+    <string name="record_no_duration">仅显示前台记录时长，不是连续行驶时长。里程、油耗及刹车和转向次数未统计。</string>
+    <string name="record_metrics_unverified">没有可验证的连续脚刹和转向事件，次数与有效区间未统计。仪表闪烁回报不代表转向操作次数。</string>
+    <string name="record_gear_unknown">未取得可使用的挡位回报；不能估计换挡次数或时长。</string>
+    <string name="record_gear_seen">已观察到挡位；不含次数或有效时长</string>
+    <string name="record_gear_actual">最后观察挡位 %1$s · 观察时间 %2$s · 共收到 %3$d 次带证据回报，不等于换挡次数。</string>
+    <string name="record_gps_need_session">仅在前台连接车辆并启用驾驶统计时可当次开启轨迹。</string>
+    <string name="record_gps_wait_vehicle">等待本次会话的有效车辆回报，再开启轨迹记录。</string>
+    <string name="record_gps_off">尚未开启本次 GPS 轨迹记录。</string>
+    <string name="record_gps_on_title">记录本次 GPS 轨迹？</string>
+    <string name="record_gps_on_message">使用 Android 的 GPS 定位。有效位置和时间只保存在本机；结束会话或进入后台即停止，回来不会自动开启。</string>
+    <string name="record_gps_active">已启动本次 GPS 监听，等待有效新定位。</string>
+    <string name="record_gps_receiving">已记录有效 GPS 定位，本次记录仍在进行。</string>
+    <string name="record_gps_denied">平台未授予精确位置权限，停止记录。</string>
+    <string name="record_gps_unavailable">GPS 提供方不可用，未获取位置。</string>
+    <string name="record_gps_limit">已达到本段记录容量，后续不再保存轨迹。</string>
+    <string name="record_not_saved">本机驾驶记录保存失败。</string>
+    <string name="record_retention_forever">不自动删除</string>
+    <string name="record_retention_seven">7 天</string>
+    <string name="record_retention_thirty">30 天</string>
+    <string name="record_retention_note">保留期限只应用于本机记录。超期记录及轨迹会被删除，导出的文件不受影响。</string>
+    <string name="record_delete_choose">选择要删除的本机驾驶记录</string>
+    <string name="record_delete_warning">仅删除所选本机记录及随附轨迹，不可撤销。原厂数据及已导出的文件不受影响。</string>
+    <string name="record_delete_done">已删除 %1$d 条本机记录。</string>
+    <string name="record_delete_failed">未能删除所选记录。</string>
+    <string name="record_track_permission">精确位置权限未获准，轨迹不显示也不导出。</string>
+    <string name="record_track_error">已保存的轨迹无法读取，未向外导出。</string>
+    <string name="record_track_parked">请在安全停车并结束车辆会话后查看或导出。</string>
+    <string name="record_track_count">Android GPS · %1$d 个已保存的位置点</string>
+    <string name="record_track_time">%1$s  ·  %2$s  ·  %3$s</string>
+    <string name="record_track_gap">存在定位缺口，路线不连过缺口。</string>
+    <string name="record_track_no_gap">显示已保存定位点，不代表路线完整。</string>
+    <string name="record_track_pause">暂停</string>
+    <string name="record_export_choose_local">保存到 Car Center 本机目录</string>
+    <string name="record_export_destination">本地保存位置：%1$s</string>
+    <string name="record_export_saved">GPX 已保存至 %1$s</string>
+    <string name="record_export_failed">GPX 导出失败，保留原记录。</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:background="@drawable/preview_dialog" android:padding="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView style="@style/PreviewTitle" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:text="@string/shell_catalog" />
+        <Button android:id="@+id/palette" style="@style/PreviewButton" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:textSize="18sp" />
+        <Button android:id="@+id/close" style="@style/PreviewButton" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="@string/shell_close" android:textSize="18sp" />
+    </LinearLayout>
+    <TextView style="@style/PreviewHint" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/shell_placeholder_notice" android:paddingTop="4dp" />
+    <Spinner android:id="@+id/group" android:layout_width="match_parent" android:layout_height="56dp"
+        android:contentDescription="@string/shell_group" android:popupBackground="@color/md_theme_surfaceContainer" />
+    <ListView android:id="@+id/pages" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:divider="@color/md_theme_outlineVariant" android:dividerHeight="1dp"
+        android:background="@color/md_theme_surfaceContainer"
+        android:cacheColorHint="@android:color/transparent" />
+</LinearLayout>

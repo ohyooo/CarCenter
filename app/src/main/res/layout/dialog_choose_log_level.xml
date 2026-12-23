@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/PreviewDialogTall"
+    tools:theme="@style/AppTheme">
+    <TextView
+        android:id="@+id/dialog_title"
+        style="@style/PreviewDialogTitle"
+        android:text="@string/dialog_choose_log_level_title" />
+
+    <ScrollView
+        android:id="@+id/dialog_scroll"
+        style="@style/PreviewDialogBodyViewport">
+        <LinearLayout style="@style/PreviewDialogContent">
+            <RadioGroup
+                android:id="@+id/dialog_log_level"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <RadioButton
+                    android:id="@+id/dialog_level_trace"
+                    style="@style/PreviewDialogOption"
+                    android:text="@string/dlg_level_trace" />
+
+                <RadioButton
+                    android:id="@+id/dialog_level_debug"
+                    style="@style/PreviewDialogOption"
+                    android:text="@string/dlg_level_debug" />
+
+                <RadioButton
+                    android:id="@+id/dialog_level_info"
+                    style="@style/PreviewDialogOption"
+                    android:text="@string/dlg_level_info" />
+
+                <RadioButton
+                    android:id="@+id/dialog_level_warn"
+                    style="@style/PreviewDialogOption"
+                    android:text="@string/dlg_level_warn" />
+
+                <RadioButton
+                    android:id="@+id/dialog_level_error"
+                    style="@style/PreviewDialogOption"
+                    android:text="@string/dlg_level_error" />
+            </RadioGroup>
+        </LinearLayout>
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/dialog_note"
+        style="@style/PreviewDialogLabel"
+        android:text="@string/dialog_choose_log_level_note"
+        android:layout_marginBottom="8dp" />
+
+    <LinearLayout style="@style/PreviewDialogFooter">
+        <Button
+            android:id="@+id/dialog_cancel"
+            style="@style/PreviewDialogAction"
+            android:tag="back"
+            android:text="@string/dlg_cancel" />
+
+        <Button
+            android:id="@+id/dialog_confirm"
+            style="@style/PreviewDialogMainAction"
+            android:tag="confirm"
+            android:text="@string/dlg_save" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="camera_overview_binding" type="id"/>
+    <string name="camera_overview_title">摄像头</string>
+    <string name="camera_parked_preview">停车预览</string>
+    <string name="camera_overview_help">选择已确认连接的摄像头。仅停车查看，不保存画面。</string>
+    <string name="camera_rear_wide">后置广角摄像头</string>
+    <string name="camera_front">前置摄像头</string>
+    <string name="camera_corner">转角摄像头</string>
+    <string name="camera_mvc">多视图摄像头（MVC）</string>
+    <string name="camera_lane_watch">侧视摄像头（LaneWatch）</string>
+    <string name="camera_turn_settings">摄像头设置</string>
+    <string name="camera_disconnected">未连接</string>
+    <string name="camera_no_confirmed_source">尚未确认有可预览的摄像头</string>
+    <string name="camera_requires_connection">连接车辆后才能检查摄像头</string>
+    <string name="camera_unsupported">当前设备不支持车载摄像头预览</string>
+    <string name="camera_authorization_unknown">原厂摄像头访问权限未确认</string>
+    <string name="camera_confirm_parked">请确认车辆已停稳、未挂倒挡。小窗不替代原厂倒车画面，不录像</string>
+    <string name="camera_confirm_action">已停稳，预览</string>
+    <string name="camera_preflight_failed">未确认可预览，请检查车辆状态和摄像头连接。</string>
+    <string name="camera_turn_preview">转向联动 · 后置广角</string>
+    <string name="camera_waiting_for_image">等待有效画面</string>
+    <string name="camera_image_visible">已收到可显示画面</string>
+    <string name="camera_closing">预览已停止显示，正在释放摄像头</string>
+    <string name="camera_no_input">未取得有效的视频输入</string>
+    <string name="camera_dark_frames">收到画面，但画面持续过暗</string>
+    <string name="camera_no_signal">没有收到有效画面，或画面已中断</string>
+    <string name="camera_vendor_priority">车辆或原厂视频当前不允许预览</string>
+    <string name="camera_denied">摄像头或视频服务未获授权</string>
+    <string name="camera_unavailable">车载摄像头或服务不可用</string>
+    <string name="camera_release_unconfirmed">未确认摄像头已释放</string>
+    <string name="camera_not_opened">未建立摄像头预览会话</string>
+    <string name="camera_power_warning">将请求开启摄像头电源，退出时请求关闭。无法读取原有供电状态</string>
+    <string name="camera_power_action">已停稳，供电预览</string>
+    <string name="camera_view_warning">切换视角会修改原厂倒车视角设置</string>
+    <string name="camera_view_wide">广角</string>
+    <string name="camera_view_normal">普通</string>
+    <string name="camera_view_top">俯视</string>
+    <string name="camera_view_failed">未能确认视角切换请求</string>
+</resources>

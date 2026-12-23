@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
+    style="@style/StScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:layout_width="664dp"
+    tools:layout_height="388dp">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="false"
+        android:scrollbars="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout style="@style/StSettingsGridRow">
+                <RelativeLayout
+                    style="@style/StSettingsTile"
+                    android:id="@+id/st_session"
+                    android:tag="VEHICLE_CONNECTION">
+                    <LinearLayout
+                        style="@style/StSettingsTileContent"
+                        android:layout_toStartOf="@id/st_session_chevron">
+                        <TextView
+                            style="@style/StSettingsHeading"
+                            android:text="@string/st_session_name" />
+                        <TextView
+                            style="@style/StSettingsTileSummary"
+                            android:text="@string/st_session_sub" />
+                    </LinearLayout>
+                    <TextView
+                        style="@style/StSettingsChevron"
+                        android:id="@+id/st_session_chevron"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true" />
+                </RelativeLayout>
+                <Space
+                    android:layout_width="12dp"
+                    android:layout_height="1dp"
+                    android:importantForAccessibility="no" />
+                <RelativeLayout
+                    style="@style/StSettingsTile"
+                    android:id="@+id/st_startup"
+                    android:tag="STARTUP_AND_BACKGROUND">
+                    <LinearLayout
+                        style="@style/StSettingsTileContent"
+                        android:layout_toStartOf="@id/st_startup_chevron">
+                        <TextView
+                            style="@style/StSettingsHeading"
+                            android:text="@string/st_startup_name" />
+                        <TextView
+                            style="@style/StSettingsTileSummary"
+                            android:text="@string/st_startup_sub" />
+                    </LinearLayout>
+                    <TextView
+                        style="@style/StSettingsChevron"
+                        android:id="@+id/st_startup_chevron"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true" />
+                </RelativeLayout>
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StSettingsGridRow"
+                android:layout_marginTop="12dp">
+                <RelativeLayout
+                    style="@style/StSettingsTile"
+                    android:id="@+id/st_privacy"
+                    android:tag="PERMISSIONS_AND_LOCATION">
+                    <LinearLayout
+                        style="@style/StSettingsTileContent"
+                        android:layout_toStartOf="@id/st_privacy_chevron">
+                        <TextView
+                            style="@style/StSettingsHeading"
+                            android:text="@string/st_privacy_name" />
+                        <TextView
+                            style="@style/StSettingsTileSummary"
+                            android:text="@string/st_privacy_sub" />
+                    </LinearLayout>
+                    <TextView
+                        style="@style/StSettingsChevron"
+                        android:id="@+id/st_privacy_chevron"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true" />
+                </RelativeLayout>
+                <Space
+                    android:layout_width="12dp"
+                    android:layout_height="1dp"
+                    android:importantForAccessibility="no" />
+                <RelativeLayout
+                    style="@style/StSettingsTile"
+                    android:id="@+id/st_info"
+                    android:tag="HEAD_UNIT_INFORMATION">
+                    <LinearLayout
+                        style="@style/StSettingsTileContent"
+                        android:layout_toStartOf="@id/st_info_chevron">
+                        <TextView
+                            style="@style/StSettingsHeading"
+                            android:text="@string/st_info_name" />
+                        <TextView
+                            style="@style/StSettingsTileSummary"
+                            android:text="@string/st_info_sub" />
+                    </LinearLayout>
+                    <TextView
+                        style="@style/StSettingsChevron"
+                        android:id="@+id/st_info_chevron"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true" />
+                </RelativeLayout>
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StSettingsGridRow"
+                android:layout_marginTop="12dp">
+                <RelativeLayout
+                    style="@style/StSettingsTile"
+                    android:id="@+id/st_update"
+                    android:tag="APP_UPDATE">
+                    <LinearLayout
+                        style="@style/StSettingsTileContent"
+                        android:layout_toStartOf="@id/st_update_chevron">
+                        <TextView
+                            style="@style/StSettingsHeading"
+                            android:text="@string/st_update_name" />
+                        <TextView
+                            style="@style/StSettingsTileSummary"
+                            android:text="@string/st_update_sub" />
+                    </LinearLayout>
+                    <TextView
+                        style="@style/StSettingsChevron"
+                        android:id="@+id/st_update_chevron"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true" />
+                </RelativeLayout>
+                <Space
+                    android:layout_width="12dp"
+                    android:layout_height="1dp"
+                    android:importantForAccessibility="no" />
+                <RelativeLayout
+                    style="@style/StSettingsTile"
+                    android:id="@+id/st_developer"
+                    android:tag="DEVELOPER_TOOLS">
+                    <LinearLayout
+                        style="@style/StSettingsTileContent"
+                        android:layout_toStartOf="@id/st_developer_chevron">
+                        <TextView
+                            style="@style/StSettingsHeading"
+                            android:text="@string/st_developer_name" />
+                        <TextView
+                            style="@style/StSettingsTileSummary"
+                            android:text="@string/st_developer_sub" />
+                    </LinearLayout>
+                    <TextView
+                        style="@style/StSettingsChevron"
+                        android:id="@+id/st_developer_chevron"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true" />
+                </RelativeLayout>
+            </LinearLayout>
+            <LinearLayout
+                style="@style/StSettingsGridRow"
+                android:layout_marginTop="12dp">
+                <RelativeLayout
+                    style="@style/StSettingsTile"
+                    android:id="@+id/st_exit"
+                    android:background="@drawable/st_exit_tap"
+                    android:tag="CONFIRM_EXIT">
+                    <LinearLayout
+                        style="@style/StSettingsTileContent"
+                        android:layout_toStartOf="@id/st_exit_chevron">
+                        <TextView
+                            style="@style/StSettingsHeading"
+                            android:text="@string/st_exit_name" />
+                        <TextView
+                            style="@style/StSettingsTileSummary"
+                            android:text="@string/st_exit_sub" />
+                    </LinearLayout>
+                    <TextView
+                        style="@style/StSettingsChevron"
+                        android:id="@+id/st_exit_chevron"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true" />
+                </RelativeLayout>
+                <Space
+                    android:layout_width="12dp"
+                    android:layout_height="1dp"
+                    android:importantForAccessibility="no" />
+                <RelativeLayout
+                    style="@style/StSettingsTile"
+                    android:id="@+id/st_camera_link"
+                    android:tag="CAMERA_LINK_SETTINGS">
+                    <LinearLayout
+                        style="@style/StSettingsTileContent"
+                        android:layout_toStartOf="@id/st_camera_link_chevron">
+                        <TextView
+                            style="@style/StSettingsHeading"
+                            android:text="@string/review_title_camera_link_settings" />
+                        <TextView
+                            style="@style/StSettingsTileSummary"
+                            android:text="@string/st_turn_camera_entry_hint" />
+                    </LinearLayout>
+                    <TextView
+                        style="@style/StSettingsChevron"
+                        android:id="@+id/st_camera_link_chevron"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true" />
+                </RelativeLayout>
+            </LinearLayout>
+            <LinearLayout
+                style="@style/PreviewCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical">
+                <Switch
+                    android:id="@+id/st_estimated_gear"
+                    style="@style/StHeading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:checked="true"
+                    android:saveEnabled="false"
+                    android:text="@string/drive_gear_debug_setting" />
+                <TextView
+                    style="@style/StExplanation"
+                    android:text="@string/drive_gear_debug_setting_note" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

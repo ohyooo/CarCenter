@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity" android:id="@+id/drive_home" android:orientation="vertical" style="@style/PreviewScreen">
+    <RelativeLayout android:id="@+id/drive_summary" style="@style/PreviewCard" android:layout_width="match_parent" android:layout_height="0dp" android:padding="0dp" android:layout_weight="1">
+        <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp" android:layout_alignParentStart="true" android:layout_alignParentTop="true" android:layout_alignParentBottom="true" android:layout_toStartOf="@id/drive_summary_divider">
+            <TextView style="@style/DriveLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/drive_distance" android:id="@+id/drive_distance_heading" android:layout_alignParentTop="true" />
+            <com.ohyooo.my16ada.preview.DriveReadoutRow android:id="@+id/drive_session_distance_readout" android:layout_width="match_parent" android:layout_height="0dp" android:layout_below="@id/drive_distance_heading" android:layout_above="@id/drive_distance_footer" android:layout_alignWithParentIfMissing="true">
+                <TextView android:id="@+id/drive_session_distance" style="@style/DriveNumber" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="@dimen/drive_distance_size" android:text="@string/drive_dash" />
+                <TextView android:id="@+id/drive_session_distance_unit" style="@style/DriveUnit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/drive_km" />
+            </com.ohyooo.my16ada.preview.DriveReadoutRow>
+            <LinearLayout android:id="@+id/drive_distance_footer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_alignParentBottom="true">
+                <TextView android:id="@+id/drive_session_distance_note" style="@style/PreviewHint" android:maxLines="2" android:ellipsize="end" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/drive_after_connect" />
+                <ProgressBar android:id="@+id/drive_connecting_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="4dp" android:indeterminate="true" android:visibility="gone" />
+            </LinearLayout>
+        </RelativeLayout>
+        <View android:layout_width="1dp" android:layout_height="0dp" android:layout_marginTop="20dp" android:layout_marginBottom="20dp" android:background="@color/md_theme_outlineVariant" android:importantForAccessibility="no" android:id="@+id/drive_summary_divider" android:layout_toStartOf="@id/drive_summary_right" android:layout_alignParentTop="true" android:layout_alignParentBottom="true" />
+        <RelativeLayout android:layout_width="@dimen/drive_summary_right_width" android:layout_height="match_parent" android:padding="16dp" android:id="@+id/drive_summary_right" android:layout_alignParentEnd="true" android:layout_alignParentTop="true" android:layout_alignParentBottom="true">
+            <TextView style="@style/DriveLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/drive_elapsed" android:id="@+id/drive_elapsed_heading" android:layout_alignParentTop="true" />
+            <com.ohyooo.my16ada.preview.DriveReadoutRow android:id="@+id/drive_session_elapsed_readout" android:layout_width="match_parent" android:layout_height="0dp" android:layout_below="@id/drive_elapsed_heading" android:layout_above="@id/drive_session_elapsed_note" android:layout_alignWithParentIfMissing="true">
+                <TextView android:id="@+id/drive_session_elapsed" style="@style/DriveNumber" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="@dimen/drive_elapsed_size" android:text="@string/drive_dash" />
+                <TextView android:id="@+id/drive_session_elapsed_unit" style="@style/DriveUnit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/drive_min" />
+            </com.ohyooo.my16ada.preview.DriveReadoutRow>
+            <TextView android:id="@+id/drive_session_elapsed_note" style="@style/PreviewHint" android:maxLines="2" android:ellipsize="end" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/drive_after_connect" android:layout_alignParentBottom="true" />
+        </RelativeLayout>
+    </RelativeLayout>
+    <Space android:layout_width="1dp" android:layout_height="12dp" android:importantForAccessibility="no" />
+    <RelativeLayout android:id="@+id/drive_lower" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <FrameLayout android:id="@+id/drive_trend_or_temperatures" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_alignParentStart="true" android:layout_alignParentTop="true" android:layout_alignParentBottom="true" android:layout_toStartOf="@id/drive_gear_card" android:layout_marginEnd="12dp">
+            <RelativeLayout android:id="@+id/drive_trend_card" style="@style/PreviewCard" android:layout_width="match_parent" android:layout_height="match_parent">
+                <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/drive_trend_heading" android:layout_alignParentTop="true">
+                    <TextView style="@style/PreviewSection" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/drive_trend" android:layout_alignParentStart="true" android:layout_toStartOf="@id/drive_trend_period" />
+                    <TextView style="@style/PreviewHint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/drive_last_3_min" android:id="@+id/drive_trend_period" android:layout_alignParentEnd="true" />
+                </RelativeLayout>
+                <FrameLayout android:id="@+id/drive_trend_content" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/drive_trend_heading" android:layout_above="@id/drive_trend_axis" android:layout_alignWithParentIfMissing="true">
+                    <TextView android:id="@+id/drive_trend_state" style="@style/PreviewHint" android:layout_width="match_parent" android:layout_height="match_parent" android:text="@string/drive_no_session" android:textSize="20sp" android:gravity="center" tools:visibility="gone" />
+                    <com.ohyooo.my16ada.preview.DriveTrendPreview android:id="@+id/drive_trend_plot" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" tools:visibility="visible" android:contentDescription="@string/drive_plot_placeholder" />
+                </FrameLayout>
+                <RelativeLayout android:id="@+id/drive_trend_axis" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" tools:visibility="visible" android:layout_alignParentBottom="true">
+                    <TextView style="@style/PreviewHint" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/drive_earlier" android:layout_alignParentStart="true" android:layout_toStartOf="@id/drive_trend_unit" />
+                    <TextView android:id="@+id/drive_trend_unit" style="@style/PreviewHint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="@string/drive_unit_placeholder" android:layout_centerHorizontal="true" />
+                    <TextView style="@style/PreviewHint" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/drive_now" android:gravity="end" android:layout_alignParentEnd="true" android:layout_toEndOf="@id/drive_trend_unit" />
+                </RelativeLayout>
+            </RelativeLayout>
+            <RelativeLayout android:id="@+id/drive_climate_fallback" style="@style/PreviewCard" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:padding="0dp">
+                <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="12dp" android:layout_alignParentStart="true" android:layout_alignParentTop="true" android:layout_alignParentBottom="true" android:layout_toStartOf="@id/drive_fallback_divider">
+                    <TextView style="@style/DriveLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/drive_cabin_temp" android:id="@+id/drive_cabin_heading" android:layout_alignParentTop="true" />
+                    <com.ohyooo.my16ada.preview.DriveReadoutRow android:id="@+id/drive_fallback_cabin_readout" android:layout_width="match_parent" android:layout_height="0dp" android:layout_below="@id/drive_cabin_heading" android:layout_above="@id/drive_fallback_cabin_state" android:layout_alignWithParentIfMissing="true">
+                        <TextView android:id="@+id/drive_fallback_cabin" style="@style/DriveNumber" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="@dimen/drive_elapsed_size" android:text="@string/drive_dash" />
+                        <TextView android:id="@+id/drive_fallback_cabin_unit" style="@style/DriveUnit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/drive_celsius" />
+                    </com.ohyooo.my16ada.preview.DriveReadoutRow>
+                    <TextView android:id="@+id/drive_fallback_cabin_state" style="@style/PreviewHint" android:maxLines="2" android:ellipsize="end" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/drive_no_valid_report" android:layout_alignParentBottom="true" />
+                </RelativeLayout>
+                <View android:layout_width="1dp" android:layout_height="0dp" android:layout_marginTop="16dp" android:layout_marginBottom="16dp" android:background="@color/md_theme_outlineVariant" android:importantForAccessibility="no" android:id="@+id/drive_fallback_divider" android:layout_toStartOf="@id/drive_fallback_right" android:layout_alignParentTop="true" android:layout_alignParentBottom="true" />
+                <RelativeLayout android:layout_width="@dimen/drive_fallback_right_width" android:layout_height="match_parent" android:padding="12dp" android:id="@+id/drive_fallback_right" android:layout_alignParentEnd="true" android:layout_alignParentTop="true" android:layout_alignParentBottom="true">
+                    <TextView style="@style/DriveLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/drive_climate_setting" android:id="@+id/drive_climate_setting_heading" android:layout_alignParentTop="true" />
+                    <com.ohyooo.my16ada.preview.DriveReadoutRow android:id="@+id/drive_fallback_setting_readout" android:layout_width="match_parent" android:layout_height="0dp" android:layout_below="@id/drive_climate_setting_heading" android:layout_above="@id/drive_fallback_setting_state" android:layout_alignWithParentIfMissing="true">
+                        <TextView android:id="@+id/drive_fallback_setting" style="@style/DriveNumber" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="@dimen/drive_elapsed_size" android:text="@string/drive_dash" />
+                        <TextView android:id="@+id/drive_fallback_setting_unit" style="@style/DriveUnit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/drive_celsius" />
+                    </com.ohyooo.my16ada.preview.DriveReadoutRow>
+                    <TextView android:id="@+id/drive_fallback_setting_state" style="@style/PreviewHint" android:maxLines="2" android:ellipsize="end" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/drive_no_valid_report" android:layout_alignParentBottom="true" />
+                </RelativeLayout>
+            </RelativeLayout>
+        </FrameLayout>
+        <RelativeLayout android:id="@+id/drive_gear_card" style="@style/PreviewCard" android:layout_width="@dimen/drive_gear_width" android:layout_height="match_parent" android:layout_alignParentEnd="true" android:layout_alignParentTop="true" android:layout_alignParentBottom="true">
+            <TextView style="@style/DriveLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/drive_current_gear" android:gravity="center" android:id="@+id/drive_gear_heading" android:layout_alignParentTop="true" android:layout_centerHorizontal="true" />
+            <com.ohyooo.my16ada.preview.DriveReadoutRow android:id="@+id/drive_gear_readout" android:layout_width="match_parent" android:layout_height="0dp" android:layout_below="@id/drive_gear_heading" android:layout_above="@id/drive_gear_footer" android:layout_alignWithParentIfMissing="true">
+                <TextView android:id="@+id/drive_live_gear" style="@style/DriveNumber" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="@dimen/drive_distance_size" android:gravity="center" android:text="@string/drive_dash" />
+            </com.ohyooo.my16ada.preview.DriveReadoutRow>
+            <LinearLayout android:id="@+id/drive_gear_footer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_alignParentBottom="true">
+                <TextView android:id="@+id/drive_gear_reason" style="@style/PreviewHint" android:maxLines="2" android:ellipsize="end" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" />
+                <TextView android:id="@+id/drive_estimated_gear" style="@style/PreviewHint" android:maxLines="1" android:ellipsize="end" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:visibility="gone" tools:visibility="visible" tools:text="@string/drive_gear_debug_placeholder" />
+            </LinearLayout>
+        </RelativeLayout>
+    </RelativeLayout>
+</LinearLayout>
