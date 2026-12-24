@@ -1,201 +1,195 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
-    style="@style/StScreen"
+    tools:layout_width="664dp"
+    tools:layout_height="388dp"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    tools:layout_width="664dp"
-    tools:layout_height="388dp">
-    <ScrollView
+    android:fillViewport="false"
+    android:scrollbars="vertical">
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="false"
-        android:scrollbars="vertical">
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
         <LinearLayout
+            style="@style/StCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:minHeight="88dp"
+            android:gravity="center_vertical">
             <LinearLayout
-                style="@style/StCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:minHeight="88dp"
-                android:gravity="center_vertical">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:baselineAligned="false"
-                    android:minHeight="56dp">
-                    <TextView
-                        style="@style/StMuted"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_location_source_label"
-                        android:layout_weight="1" />
-                    <TextView
-                        style="@style/StBody"
-                        android:id="@+id/st_location_source"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_placeholder"
-                        android:layout_weight="1"
-                        android:gravity="end|center_vertical"
-                        tools:text="@string/st_placeholder" />
-                </LinearLayout>
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:minHeight="56dp">
                 <TextView
                     style="@style/StMuted"
-                    android:id="@+id/st_location_status"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="@string/st_location_session_off" />
+                    android:text="@string/st_location_source_label"
+                    android:layout_weight="1" />
+                <TextView
+                    style="@style/StBody"
+                    android:id="@+id/st_location_source"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_placeholder"
+                    android:layout_weight="1"
+                    android:gravity="end|center_vertical"
+                    tools:text="@string/st_placeholder" />
             </LinearLayout>
-            <LinearLayout
-                style="@style/StCard"
-                android:id="@+id/st_location_samples"
-                android:visibility="gone"
-                tools:visibility="visible"
+            <TextView
+                style="@style/StMuted"
+                android:id="@+id/st_location_status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:minHeight="288dp"
-                android:layout_marginTop="12dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
+                android:text="@string/st_location_session_off" />
+        </LinearLayout>
+        <LinearLayout
+            style="@style/StCard"
+            android:id="@+id/st_location_samples"
+            android:visibility="gone"
+            tools:visibility="visible"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:minHeight="288dp"
+            android:layout_marginTop="12dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:minHeight="48dp">
+                <TextView
+                    style="@style/StHeading"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:baselineAligned="false"
-                    android:minHeight="48dp">
-                    <TextView
-                        style="@style/StHeading"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_last_location"
-                        android:layout_weight="1" />
-                    <TextView
-                        style="@style/StMuted"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_location_cached" />
-                </LinearLayout>
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/md_theme_outlineVariant"
-                    android:importantForAccessibility="no" />
-                <LinearLayout
-                    android:layout_width="match_parent"
+                    android:text="@string/st_last_location"
+                    android:layout_weight="1" />
+                <TextView
+                    style="@style/StMuted"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:baselineAligned="false"
-                    android:minHeight="50dp">
-                    <TextView
-                        style="@style/StMuted"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_sample_time_label"
-                        android:layout_weight="1" />
-                    <TextView
-                        style="@style/StBody"
-                        android:id="@+id/st_sample_time"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_placeholder"
-                        android:layout_weight="1"
-                        android:gravity="end|center_vertical"
-                        tools:text="@string/st_placeholder" />
-                </LinearLayout>
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/md_theme_outlineVariant"
-                    android:importantForAccessibility="no" />
-                <LinearLayout
-                    android:layout_width="match_parent"
+                    android:text="@string/st_location_cached" />
+            </LinearLayout>
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/md_theme_outlineVariant"
+                android:importantForAccessibility="no" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:minHeight="50dp">
+                <TextView
+                    style="@style/StMuted"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:baselineAligned="false"
-                    android:minHeight="50dp">
-                    <TextView
-                        style="@style/StMuted"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_accuracy_label"
-                        android:layout_weight="1" />
-                    <TextView
-                        style="@style/StBody"
-                        android:id="@+id/st_accuracy"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_accuracy_value"
-                        android:layout_weight="1"
-                        android:gravity="end|center_vertical"
-                        tools:text="@string/st_accuracy_value" />
-                </LinearLayout>
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/md_theme_outlineVariant"
-                    android:importantForAccessibility="no" />
-                <LinearLayout
-                    android:layout_width="match_parent"
+                    android:text="@string/st_sample_time_label"
+                    android:layout_weight="1" />
+                <TextView
+                    style="@style/StBody"
+                    android:id="@+id/st_sample_time"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:baselineAligned="false"
-                    android:minHeight="50dp">
-                    <TextView
-                        style="@style/StMuted"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_bearing_label"
-                        android:layout_weight="1" />
-                    <TextView
-                        style="@style/StBody"
-                        android:id="@+id/st_bearing"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_bearing_value"
-                        android:layout_weight="1"
-                        android:gravity="end|center_vertical"
-                        tools:text="@string/st_bearing_value" />
-                </LinearLayout>
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/md_theme_outlineVariant"
-                    android:importantForAccessibility="no" />
-                <LinearLayout
-                    android:layout_width="match_parent"
+                    android:text="@string/st_placeholder"
+                    android:layout_weight="1"
+                    android:gravity="end|center_vertical"
+                    tools:text="@string/st_placeholder" />
+            </LinearLayout>
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/md_theme_outlineVariant"
+                android:importantForAccessibility="no" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:minHeight="50dp">
+                <TextView
+                    style="@style/StMuted"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:baselineAligned="false"
-                    android:minHeight="50dp">
-                    <TextView
-                        style="@style/StMuted"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_speed_label"
-                        android:layout_weight="1" />
-                    <TextView
-                        style="@style/StBody"
-                        android:id="@+id/st_speed"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_speed_value"
-                        android:layout_weight="1"
-                        android:gravity="end|center_vertical"
-                        tools:text="@string/st_speed_value" />
-                </LinearLayout>
+                    android:text="@string/st_accuracy_label"
+                    android:layout_weight="1" />
+                <TextView
+                    style="@style/StBody"
+                    android:id="@+id/st_accuracy"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_accuracy_value"
+                    android:layout_weight="1"
+                    android:gravity="end|center_vertical"
+                    tools:text="@string/st_accuracy_value" />
+            </LinearLayout>
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/md_theme_outlineVariant"
+                android:importantForAccessibility="no" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:minHeight="50dp">
+                <TextView
+                    style="@style/StMuted"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_bearing_label"
+                    android:layout_weight="1" />
+                <TextView
+                    style="@style/StBody"
+                    android:id="@+id/st_bearing"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_bearing_value"
+                    android:layout_weight="1"
+                    android:gravity="end|center_vertical"
+                    tools:text="@string/st_bearing_value" />
+            </LinearLayout>
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/md_theme_outlineVariant"
+                android:importantForAccessibility="no" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:minHeight="50dp">
+                <TextView
+                    style="@style/StMuted"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_speed_label"
+                    android:layout_weight="1" />
+                <TextView
+                    style="@style/StBody"
+                    android:id="@+id/st_speed"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_speed_value"
+                    android:layout_weight="1"
+                    android:gravity="end|center_vertical"
+                    tools:text="@string/st_speed_value" />
             </LinearLayout>
         </LinearLayout>
-    </ScrollView>
-</LinearLayout>
+    </LinearLayout>
+</ScrollView>

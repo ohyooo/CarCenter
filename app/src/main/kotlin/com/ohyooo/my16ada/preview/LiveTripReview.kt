@@ -31,7 +31,7 @@ internal fun bindLiveTrip(root: View, route: ReviewRoute, rows: Map<String, Read
     }
 }
 
-private inline fun <reified T> View.tripBinding(create: (View) -> T): T =
+internal inline fun <reified T> View.tripBinding(create: (View) -> T): T =
     (getTag(R.id.trip_live_binding) as? T) ?: create(this).also { setTag(R.id.trip_live_binding, it) }
 
 private fun ScreenTripOverviewBinding.renderReadings(rows: Map<String, Reading>) {
@@ -48,8 +48,10 @@ private fun ScreenTripOverviewBinding.renderReadings(rows: Map<String, Reading>)
     renderMetric(tripInstantValue, tripInstantUnit, tripInstantHint, gauge, gaugeText, gauge?.unit,
         noteFormat = R.string.trip_live_gauge_status)
 
-    val avg = rows.ecoRow(TRIP_CURRENT, "AverageFuelEfficiencyAInformation.AverageFuelEfficiencyA")
-        ?: rows.ecoRow(AVERAGE, "AverageFuelEfficiencyA")
+    val bundled = rows.ecoRow(TRIP_CURRENT, "AverageFuelEfficiencyAInformation.AverageFuelEfficiencyA")
+    val standalone = rows.ecoRow(AVERAGE, "AverageFuelEfficiencyA")
+    val avg = bundled.takeIf { it.validNumber(0..2045) != null }
+        ?: standalone.takeIf { it.validNumber(0..2045) != null } ?: bundled ?: standalone
 
 
     renderMetric(tripAverageValue, tripAverageUnit, tripAverageState, avg, null, null,
@@ -108,32 +110,34 @@ private fun Map<String, Reading>.historyGate(): Reading? =
                 it.state == DataState.WAITING || it.state.readable() && it.value == "[]"
         }
 
-private fun Map<String, Reading>.historyDistance(index: Int): TripDistance =
-    historyGate()?.let { TripDistance(it) } ?: tripDistance("$TRIP_HISTORY.$index")
+private fun Map<String, Reading>.historyDistance(index: Int, gate: Reading?): TripDistance =
+    gate?.let { TripDistance(it) } ?: tripDistance("$TRIP_HISTORY.$index")
 
 private fun ScreenTripAHistoryBinding.renderReadings(rows: Map<String, Reading>) {
     val context = root.context
-    val history = listOf(tripHistory1, tripHistory2, tripHistory3)
-    val distances = listOf(tripHistory1Distance, tripHistory2Distance, tripHistory3Distance)
-    val notes = listOf(tripHistory1State, tripHistory2State, tripHistory3State)
-    var before = false
-    history.forEachIndexed { index, row ->
-        val item = rows.historyDistance(index)
+    val gate = rows.historyGate()
+    fun render(index: Int, row: View, distance: TextView, note: TextView): Boolean {
+        val item = rows.historyDistance(index, gate)
         val text = item.text
-        val present = text != null && item.unit != null
-        row.show(present)
-        if (index == 1) tripHistoryDividerFirst.show(before && present)
-        if (index == 2) tripHistoryDividerSecond.show(before && present)
-        if (present) {
-            distances[index].updateText("$text ${item.unit}")
-            notes[index].updateText(context.tripReadingStatus(item.row, true))
-            before = true
+        val unit = item.unit
+        val visible = text != null && unit != null
+        row.show(visible)
+        if (visible) {
+            distance.updateText("$text $unit")
+            note.updateText(context.tripReadingStatus(item.row, true))
         }
+        return visible
     }
-    tripHistoryScroll.show(before)
-    tripHistoryEmpty.show(!before)
-    if (!before) {
-        val entry = rows.historyGate() ?: rows[TRIP_HISTORY]
+    val first = render(0, tripHistory1, tripHistory1Distance, tripHistory1State)
+    val second = render(1, tripHistory2, tripHistory2Distance, tripHistory2State)
+    val third = render(2, tripHistory3, tripHistory3Distance, tripHistory3State)
+    tripHistoryDividerFirst.show(first && second)
+    tripHistoryDividerSecond.show((first || second) && third)
+    val any = first || second || third
+    tripHistoryScroll.show(any)
+    tripHistoryEmpty.show(!any)
+    if (!any) {
+        val entry = gate ?: rows[TRIP_HISTORY]
         val empty = entry?.state?.readable() == true && entry.value == "[]"
         tripHistoryEmpty.updateText(when {
             empty -> context.getText(R.string.trip_history_empty)
@@ -152,8 +156,9 @@ private fun ScreenTripADetailsBinding.renderReadings(rows: Map<String, Reading>,
         THIRD_TRIP_A_RECORD -> 2
         else -> 0
     }
-    val item = rows.historyDistance(index)
-    val present = item.text != null && item.unit != null
+    val item = rows.historyDistance(index, rows.historyGate())
+    val distance = item.text
+    val present = distance != null && item.unit != null
     tripRecordHeader.show(present)
     tripRecordFields.show(present)
     tripRecordGone.show(!present)
@@ -161,7 +166,7 @@ private fun ScreenTripADetailsBinding.renderReadings(rows: Map<String, Reading>,
 
         tripRecordNumber.updateText(context.getText(R.string.trip_live_history_record))
         tripRecordDate.updateText(context.getText(R.string.trip_live_history_no_date))
-        tripRecordDistance.updateText("${item.text} ${item.unit}")
+        tripRecordDistance.updateText("$distance ${item.unit}")
         tripRecordEconomy.updateText(context.getText(R.string.trip_dash))
         tripRecordStatus.updateText(context.tripReadingStatus(item.row, true))
         tripRecordStatus.show(true)

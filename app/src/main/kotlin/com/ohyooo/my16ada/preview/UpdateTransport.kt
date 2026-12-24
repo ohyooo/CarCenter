@@ -35,6 +35,7 @@ internal object UpdateTransport {
     private const val LINK_LIMIT = 4_096L
     private const val APK_LIMIT = 64L * 1024 * 1024
     private const val PROGRESS_STEP = 256L * 1024
+    private const val PROGRESS_INTERVAL_MS = 250L
     private const val IO_TIMEOUT_MS = 5_000
     private const val CHECK_LIMIT_MS = 10_000L
     private const val DOWNLOAD_LIMIT_MS = 120_000L
@@ -76,6 +77,7 @@ internal object UpdateTransport {
             if (length != null && length > APK_LIMIT) throw UpdateException(UpdateIssue.SIZE)
             progress(0L, length)
             var last = 0L
+            var lastProgressAt = SystemClock.elapsedRealtime()
             val count = conn.inputStream.use { input ->
                 val out = try { file.outputStream() } catch (_: IOException) {
                     throw UpdateException(UpdateIssue.STORAGE)
@@ -83,15 +85,19 @@ internal object UpdateTransport {
                 out.use {
                     copy(input, out, APK_LIMIT, DOWNLOAD_LIMIT_MS) { bytes ->
                         if (bytes - last >= PROGRESS_STEP) {
-                            progress(bytes, length)
-                            last = bytes
+                            val now = SystemClock.elapsedRealtime()
+                            if (now - lastProgressAt >= PROGRESS_INTERVAL_MS) {
+                                progress(bytes, length)
+                                last = bytes
+                                lastProgressAt = now
+                            }
                         }
                     }
                 }
             }
             if (count == 0L || (length != null && count != length) || file.length() != count)
                 throw UpdateException(UpdateIssue.INCOMPLETE)
-            progress(count, length)
+            if (count != last) progress(count, length)
             count
         }
     }

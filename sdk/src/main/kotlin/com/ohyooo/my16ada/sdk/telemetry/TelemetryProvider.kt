@@ -113,7 +113,7 @@ public class TelemetryProvider : DataProvider {
         }
         return check
     }
-    @Volatile private var current = emptyMap<String, Reading>()
+    private var current = emptyMap<String, Reading>()
     @Volatile private var requestId = 0L
 
     private var previous = emptyMap<String, LinuxMetrics.Cpu>()
@@ -183,6 +183,8 @@ public class TelemetryProvider : DataProvider {
             state = state, source = "procfs/sysfs", detail = detail
         ).withRequestStart(startedNanos)
         val baseline = previous
+        val priorRows = current
+        val publishedEarly = linkedMapOf<String, Reading>()
         pending = true
 
         fun withinTimeout() = SystemClock.elapsedRealtime() - started < TIMEOUT_MS
@@ -216,6 +218,8 @@ public class TelemetryProvider : DataProvider {
             if (!valid()) return
             diagnostic?.end(phase, state)
             requestId++
+
+            if (publishedEarly.isNotEmpty()) current = LinkedHashMap(priorRows).apply { putAll(publishedEarly) }
             val stale = current.values.mapNotNull { row ->
                 if (row.requestStartedNanos == startedNanos) return@mapNotNull null
                 val old = when (row.state) {
@@ -240,9 +244,7 @@ public class TelemetryProvider : DataProvider {
                     collect(baseline, startedNanos, diagnostic, progress = { block ->
                         main.post {
                             if (!valid() || !withinTimeout()) return@post
-                            val merged = LinkedHashMap(current)
-                            for (row in block) merged[row.id] = row
-                            current = merged
+                            for (row in block) publishedEarly[row.id] = row
                             sink?.invoke(block)
                         }
                     }) { valid() && withinTimeout() }
@@ -260,7 +262,7 @@ public class TelemetryProvider : DataProvider {
 
                 val delivery = ArrayList<Reading>(result.rows.size + 1)
                 val counts = if (diagnostic?.tracing == true) result.rows.values.groupingBy { it.state }.eachCount() else emptyMap()
-                for (old in current.values) if (old.id !in result.rows) {
+                for (old in priorRows.values) if (old.id !in result.rows) {
                     delivery.add(old.copy(value = null, state = DataState.UNAVAILABLE, detail = "本次快照不再包含此项"))
                 }
                 if (!valid()) return@execute
@@ -271,7 +273,7 @@ public class TelemetryProvider : DataProvider {
                         timeout.run()
                         return@post
                     }
-                    for (row in result.rows.values) if (current[row.id] !== row) delivery.add(row)
+                    for (row in result.rows.values) if ((publishedEarly[row.id] ?: priorRows[row.id]) !== row) delivery.add(row)
                     current = result.rows
                     previous = result.cpu
                     delivery.add(connection(DataState.OK, "各项可用性和权限见对应条目"))

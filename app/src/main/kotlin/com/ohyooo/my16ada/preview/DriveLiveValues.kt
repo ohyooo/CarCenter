@@ -5,6 +5,7 @@ import android.text.format.DateFormat
 import android.view.View
 import android.widget.TextView
 import com.ohyooo.my16ada.R.string as Copy
+import com.ohyooo.my16ada.preview.driving.GearDebug
 import com.ohyooo.my16ada.sdk.DataState
 import com.ohyooo.my16ada.sdk.Reading
 
@@ -16,6 +17,8 @@ private const val LIVE_CVT = "$CPU.callback.152"
 private const val DRIVER_TEMPERATURE_FRAME = "$AIR.14.callback.1.251231057"
 
 internal const val DRIVE_GEAR = "$VEHICLE.100.callback.1.gear"
+internal const val DRIVE_GEAR_TYPE = "$VEHICLE.12.3"
+internal const val DRIVE_SHIFT = "$VEHICLE.3.callback.1.status"
 internal const val DRIVE_SET_TEMPERATURE = "$DRIVER_TEMPERATURE_FRAME.driverSetDisplay"
 internal const val DRIVE_CABIN_TEMPERATURE = "$CPU.callback.1.CAN_DATA_INCARTEMP"
 internal const val DRIVE_VOLTAGE_REPORT = "$VEHICLE.91.callback.1.voltage"
@@ -106,14 +109,12 @@ internal fun driveGearReport(rows: Map<String, Reading>): Reading? =
     rows.driveLatest(DRIVE_GEAR, "$VEHICLE.100.callback.1", "$VEHICLE.100.subscription", "$VEHICLE.connection")
 
 
-private fun Map<String, Reading>.reportsAutomaticGearType(): Boolean {
-    val type = driveLatest("$VEHICLE.12.3", "$VEHICLE.connection") ?: return false
-    if (type.state != DataState.OK && type.state != DataState.CACHED) return false
-    return when (type.value) {
-        "AT (2)", "CVT (3)", "DCT (4)" -> true
-        else -> false
-    }
-}
+internal fun Reading?.reportsAutomaticGearType(): Boolean =
+    this != null && (state == DataState.OK || state == DataState.CACHED) &&
+        (value == "AT (2)" || value == "CVT (3)" || value == "DCT (4)")
+
+private fun Map<String, Reading>.reportsAutomaticGearType(): Boolean =
+    driveLatest(DRIVE_GEAR_TYPE, "$VEHICLE.connection").reportsAutomaticGearType()
 
 internal fun latestDriveGear(rows: Map<String, Reading>): DriveValue {
     val gear = driveGearReport(rows).driveValue(Copy.drive_live_gear_callback) {
@@ -194,7 +195,7 @@ internal data class LiveSignalCards(
 )
 
 private fun Map<String, Reading>.shiftPosition(context: Context, requireCallbackProof: Boolean = false): DriveValue {
-    val row = driveLatest("$VEHICLE.3.callback.1.status", "$VEHICLE.3.callback.1", "$VEHICLE.3.subscription",
+    val row = driveLatest(DRIVE_SHIFT, "$VEHICLE.3.callback.1", "$VEHICLE.3.subscription",
         "$VEHICLE.connection")
     if (requireCallbackProof && row?.hasCallbackProof() != true) return DriveValue(null)
     return row.driveValue(Copy.drive_live_shift_callback) { value ->
@@ -220,15 +221,19 @@ internal fun liveSignalCards(rows: Map<String, Reading>, context: Context, gearD
     }
     val left = turnSignal(rows, context, left = true)
     val right = turnSignal(rows, context, left = false)
+    val motionSpeed = gearDebug?.speed
+    val serviceSpeed = rows.driveLatest("$VEHICLE.12.8", "$VEHICLE.connection").driveValue { raw ->
+        raw.toIntOrNull()?.takeIf { it in 0..254 }?.toString()
+    }.copy(unit = "km/h")
+
+    val speed = motionSpeed?.takeIf { it.text != null } ?: serviceSpeed.takeIf { it.text != null }
+        ?: motionSpeed?.takeIf { it.state != null } ?: serviceSpeed
     val values = mapOf(
         Signal.SHIFT to rows.shiftPosition(context),
         Signal.WHEEL_SPEED to DriveValue(null, noteId = Copy.drive_live_wheel_unconfirmed),
         Signal.PARK_POSITION to parkPosition,
         Signal.REVERSE to independentReverse(rows, context),
-        Signal.SPEED to (gearDebug?.speed?.takeIf { it.state != null }
-            ?: rows.driveLatest("$VEHICLE.12.8", "$VEHICLE.connection").driveValue { raw ->
-                raw.toIntOrNull()?.takeIf { it in 0..254 }?.toString()
-            }.copy(unit = "km/h")),
+        Signal.SPEED to speed,
         Signal.IGNITION to rows.driveLatest("$VEHICLE.14.callback.1.status", "$VEHICLE.14.callback.1",
             "$VEHICLE.14.subscription", "$VEHICLE.connection").driveRaw(Copy.drive_live_ignition_raw),
         Signal.PARK_BRAKE to rows.driveLatest("$VEHICLE.12.6", "$VEHICLE.connection").driveRaw(),
@@ -237,6 +242,19 @@ internal fun liveSignalCards(rows: Map<String, Reading>, context: Context, gearD
 }
 
 private fun independentReverse(rows: Map<String, Reading>, context: Context): DriveValue {
+    val type = rows.driveLatest(DRIVE_GEAR_TYPE, "$VEHICLE.connection")
+    if (type?.value != "CVT (3)" || type.state != DataState.OK && type.state != DataState.CACHED) {
+        val shift = rows.driveLatest(DRIVE_SHIFT, "$VEHICLE.3.callback.1", "$VEHICLE.3.subscription", "$VEHICLE.connection")
+        if (shift == null || shift.state != DataState.OK && shift.state != DataState.CACHED) return shift.driveValue()
+        if (!shift.hasCallbackProof()) return DriveValue(DataState.UNAVAILABLE)
+        return shift.driveValue(Copy.drive_live_shift_callback) { raw ->
+            when (raw) {
+                "R (1)" -> context.getString(Copy.drive_live_yes)
+                "其他 (3)" -> context.getString(Copy.drive_live_no)
+                else -> null
+            }
+        }
+    }
 
     val bit = rows.driveLatest("$LIVE_CVT.CVT_SHFT_IN_REVERSE", LIVE_CVT, "$LIVE_CVT.fcanCommonData", "vehicle.cpu.connection")
         ?: return DriveValue(null)

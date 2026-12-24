@@ -1,8 +1,12 @@
 
 package com.ohyooo.my16ada.sdk.vehicle
 
+internal fun vehicleInfoPlan(queries: List<VehicleQuery> = emptyList(), watches: List<VehicleWatch> = emptyList()): VehiclePlan =
+    VehiclePlan("mitsubishi", "车辆", "com.mitsubishielectric.ada.appservice.vehicleinfomanager.VehicleInfoManagerApService",
+        "com.mitsubishielectric.ada.appservice.vehicleinfomanager.IVehicleInfoManagerApService", queries, watches)
+
 internal fun vehiclePlans(): List<VehiclePlan> = listOf(
-    VehiclePlan("mitsubishi", "车辆", "com.mitsubishielectric.ada.appservice.vehicleinfomanager.VehicleInfoManagerApService", "com.mitsubishielectric.ada.appservice.vehicleinfomanager.IVehicleInfoManagerApService", listOf(
+    vehicleInfoPlan(listOf(
 
         VehicleQuery(12, "vehicle.mitsubishi.12.0", "车况 · 照明", "I", 0),
 

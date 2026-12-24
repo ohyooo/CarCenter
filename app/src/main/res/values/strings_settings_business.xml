@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="st_session_retry">重新连接</string>
-    <string name="st_session_failure_detail">没有建立读取会话，此次未开始读取。</string>
+    <string name="st_session_failure_detail">读取会话发生错误，当前已停止读取。</string>
+    <string name="st_session_location_denied_detail">定位访问被拒，读取会话已结束，读数已清除。</string>
     <string name="st_retention_unset">未设置 · 使用系统默认</string>
     <string name="st_settings_save_failed">保存失败，已恢复原选项。</string>
     <string name="st_root_disabled">应用使用 Root 已关闭。Android 和厂商授权独立生效。</string>
@@ -31,6 +32,7 @@
     <string name="st_update_installing">已交给系统安装器</string>
     <string name="st_update_installer_failed">无法打开系统安装器，请确认文件仍可用且系统允许交接。</string>
     <string name="st_update_installer_again">重新打开安装器</string>
+    <string name="st_update_staged_unavailable">本地安装包已失效，请重新检查更新。</string>
     <string name="st_update_installed_result">系统安装器报告安装成功</string>
     <string name="st_update_failed_result">系统安装器报告安装失败</string>
     <string name="st_update_unknown_result">安装结果未确认</string>

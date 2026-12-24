@@ -1,18 +1,19 @@
 package com.ohyooo.my16ada.preview
 
-import com.ohyooo.my16ada.R
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.ListView
+import com.ohyooo.my16ada.R
 import com.ohyooo.my16ada.databinding.ItemDriveGearDebugBinding
 import com.ohyooo.my16ada.databinding.ItemDrivingSignalCardBinding
 import com.ohyooo.my16ada.databinding.ItemDrivingSignalsPairBinding
 import com.ohyooo.my16ada.databinding.ItemDrivingTurnIndicatorsBinding
+import com.ohyooo.my16ada.databinding.ItemDrivingWheelLocationsBinding
+import com.ohyooo.my16ada.preview.driving.GearDebug
 import com.ohyooo.my16ada.sdk.DataState
 import com.ohyooo.my16ada.sdk.Reading
-import com.ohyooo.my16ada.databinding.ItemDrivingWheelLocationsBinding
 
 internal fun bindDrivingSignals(list: ListView, page: ReviewRoute) {
     val model = DrivingSignalsModel(page)

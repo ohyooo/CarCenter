@@ -427,6 +427,7 @@ public object TunerDecoder {
         return DabFeaturesReading(features, state, marker.observedAtMillis, marker.receivedAt())
     }
 
+    private const val DAB_CURRENT_PREFIX = "vehicle.cpu.215.callback.12"
     private const val DIGITAL = ".dab.current."
     private val digitalKeys = setOf("", "${DIGITAL}status", "${DIGITAL}source", "${DIGITAL}bandRaw", "${DIGITAL}channelId",
         "${DIGITAL}interruptSource", "${DIGITAL}frequencyKhz", "${DIGITAL}ensembleId", "${DIGITAL}serviceId",
@@ -435,8 +436,13 @@ public object TunerDecoder {
         "${DIGITAL}flag.TA_INTERRUPT", "${DIGITAL}flag.TP_INTERRUPT")
 
 
+    public val dabCurrentReadingIds: Set<String> = java.util.Collections.unmodifiableSet(
+        digitalKeys.mapTo(HashSet()) { DAB_CURRENT_PREFIX + it },
+    )
+
+
     public fun latestDabCurrent(readings: Iterable<Reading>): DabCurrentReading? {
-        val rows = latest(readings, "vehicle.cpu.215.callback.12", null, digitalKeys)
+        val rows = latest(readings, DAB_CURRENT_PREFIX, null, digitalKeys)
         val first = rows.values.firstOrNull() ?: return null
         val at = first.observedAtMillis
         val arrival = first.receivedAt()

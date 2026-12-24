@@ -13,12 +13,13 @@ import com.ohyooo.my16ada.databinding.ScreenNetworkAndAudioBinding
 import com.ohyooo.my16ada.databinding.ScreenSensorsAndPeripheralsBinding
 import com.ohyooo.my16ada.databinding.ScreenSystemResourcesBinding
 import com.ohyooo.my16ada.databinding.ScreenVehicleRecordsBinding
+import com.ohyooo.my16ada.preview.directory.SdkProductDirectory
 import com.ohyooo.my16ada.sdk.DataState
 import com.ohyooo.my16ada.sdk.Reading
 import com.ohyooo.my16ada.sdk.headunit.AndroidSection
 
 
-internal fun bindLiveSettings(root: View, route: ReviewRoute, rows: Map<String, Reading>) {
+internal fun bindLiveSettings(root: View, route: ReviewRoute, rows: Map<String, Reading>, firstThermalZone: String?) {
     when (route) {
         NETWORK_AND_AUDIO -> with(root.settingsBinding(ScreenNetworkAndAudioBinding::bind)) {
             val reads = SettingsReadings(rows)
@@ -45,7 +46,7 @@ internal fun bindLiveSettings(root: View, route: ReviewRoute, rows: Map<String, 
                     else -> null
                 }
             }
-            stAudioPower.show(reads.vendor("hu.av.13", "hu.av.state")) { switchState(it) }
+            stAudioPower.show(reads.vendor("hu.av.13", "hu.av.state")) { SdkProductDirectory.audioEnableFlag(context, it) }
             val volume = reads.android("hu.audio.volume.${AudioManager.STREAM_MUSIC}")
             val limit = reads.android("hu.audio.max.${AudioManager.STREAM_MUSIC}")
             with(stStreamLevel) {
@@ -85,7 +86,7 @@ internal fun bindLiveSettings(root: View, route: ReviewRoute, rows: Map<String, 
             stLowMem.show(reads.android("hu.ram.low")) { boolean(it) }
             stRxBytes.show(reads.android("hu.traffic.rxBytes")) { count(it, R.string.st_live_bytes) }
             stTxBytes.show(reads.android("hu.traffic.txBytes")) { count(it, R.string.st_live_bytes) }
-            val zone = reads.firstThermalZone()
+            val zone = firstThermalZone
             stZoneName.show(zone?.let { rows["linux.thermalType.$it"] } ?: rows["linux.thermalType"]) { boundedLabel(it) }
             stZoneReading.show(zone?.let { rows["linux.thermal.$it"] } ?: rows["linux.thermal"]) { value ->
                 value.takeIf { it.toDoubleOrNull()?.isFinite() == true }?.let {
@@ -159,14 +160,6 @@ private class SettingsReadings(private val rows: Map<String, Reading>) {
         }
     }
 
-    fun firstThermalZone(): String? = rows.keys.asSequence()
-        .filter { it.startsWith(THERMAL_PREFIX) }
-        .mapNotNull { it.removePrefix(THERMAL_PREFIX).toIntOrNull()?.takeIf { n -> n >= 0 } }
-        .minOrNull()?.let { "thermal_zone$it" }
-
-    private companion object {
-        const val THERMAL_PREFIX = "linux.thermal.thermal_zone"
-    }
 }
 
 private fun TextView.show(row: Reading?, format: TextView.(String) -> String? = { it }) {

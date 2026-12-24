@@ -6,6 +6,8 @@ import android.os.Looper
 import android.os.SystemClock
 import com.ohyooo.my16ada.R
 import com.ohyooo.my16ada.preview.ReviewRoute.*
+import com.ohyooo.my16ada.preview.directory.SdkProductDirectory
+import com.ohyooo.my16ada.preview.session.SessionRepository
 import com.ohyooo.my16ada.sdk.CatalogCaller
 import com.ohyooo.my16ada.sdk.CatalogEntry
 import com.ohyooo.my16ada.sdk.DataState
@@ -18,8 +20,8 @@ import com.ohyooo.my16ada.sdk.Reading
 import com.ohyooo.my16ada.sdk.ReadingMatcher
 import com.ohyooo.my16ada.sdk.Subscription
 import com.ohyooo.my16ada.sdk.boundedReadText
-import com.ohyooo.my16ada.sdk.headunit.AndroidSection
 import com.ohyooo.my16ada.sdk.fromCpuMask
+import com.ohyooo.my16ada.sdk.headunit.AndroidSection
 import com.ohyooo.my16ada.sdk.isReceiptOnly
 import com.ohyooo.my16ada.sdk.requiresSuTelemetry
 import java.lang.ref.WeakReference
@@ -28,7 +30,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
 
 internal class PreviewReadChecks(
     private val context: Context,
-    private val live: PreviewLiveReadings,
+    private val live: SessionRepository,
     private val persist: (Long, List<String>) -> Unit,
     private val changed: () -> Unit,
 ) {
@@ -58,6 +60,7 @@ internal class PreviewReadChecks(
         val receipt: Boolean = false,
         val existing: Boolean = false,
         val lane: Lane = Lane.ANDROID,
+        val logPhase: ReadTracePhase = if (lane == Lane.SCOPE) ReadTracePhase.NOT_SENT else ReadTracePhase.OBSERVED,
     ) {
         val key: Pair<Lane, String> get() = lane to id
         val filter: Filter get() = when {
@@ -85,7 +88,10 @@ internal class PreviewReadChecks(
         val linuxFields: Int,
         val vehicleFields: Int,
         val databaseFields: Int,
-    )
+        val runId: Long,
+    ) {
+        val groups: Map<Filter, List<Row>> by lazy(LazyThreadSafetyMode.NONE) { rows.groupBy(Row::filter) }
+    }
 
     private class Request {
         var handle: Subscription? = null
@@ -133,7 +139,22 @@ internal class PreviewReadChecks(
         var linuxStamp: Long? = null
         var subscription: Subscription? = null
         var timeout: Runnable? = null
+        var publication: Report? = null
+        var revision = 0L
+            private set
+        var notification: Runnable? = null
+
+        fun invalidatePublication() {
+            publication = null
+            revision++
+        }
         val batch get() = route == READ_ONLY_CHECK
+
+        fun <K> put(target: MutableMap<K, Row>, key: K, row: Row) {
+            if (target[key] == row) return
+            target[key] = row
+            invalidatePublication()
+        }
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -141,14 +162,23 @@ internal class PreviewReadChecks(
     private var current: Run? = null
     private var batchResult: Report? = null
     private var entryResult: Pair<String, Report>? = null
-    private var statisticsResult: Report? = null
+    private var statisticsResult: Outcome? = null
+    private val batchScope by lazy(LazyThreadSafetyMode.NONE) {
+        val source = context.getString(Lane.SCOPE.title)
+        val note = context.getString(R.string.check_receipt_not_sent)
+        listOf(
+            Row("scope.vendor", context.getString(R.string.check_scope_oem), DataState.UNAVAILABLE, null, 0L, source, note, lane = Lane.SCOPE),
+            Row("scope.audio", context.getString(R.string.check_scope_audio), DataState.UNAVAILABLE, null, 0L, source, note, lane = Lane.SCOPE),
+            Row("scope.operations", context.getString(R.string.check_scope_operations), DataState.UNAVAILABLE, null, 0L, source, note, lane = Lane.SCOPE),
+        )
+    }
 
     val inProgress: Boolean get() = current != null
     val canStart: Boolean get() = !inProgress && live.diagnosticCatalog != null
-    val statistics: Report? get() = current?.takeIf { it.route in statisticsRoutes }
-        ?.let { report(it, Outcome.RUNNING) } ?: statisticsResult
-    val batch: Report? get() = current?.takeIf(Run::batch)?.let { report(it, Outcome.RUNNING) } ?: batchResult
-    fun entry(id: String): Report? = current?.takeIf { it.entry?.id == id }?.let { report(it, Outcome.RUNNING) }
+    val statisticsOutcome: Outcome? get() =
+        if (current?.route in statisticsRoutes) Outcome.RUNNING else statisticsResult
+    val batch: Report? get() = current?.takeIf(Run::batch)?.let { runningReport(it) } ?: batchResult
+    fun entry(id: String): Report? = current?.takeIf { it.entry?.id == id }?.let { runningReport(it) }
         ?: entryResult?.takeIf { it.first == id }?.second
 
     fun startBatch() = start(READ_ONLY_CHECK, null, CHECK_SECTIONS, CatalogCaller.READ_CHECK)
@@ -217,7 +247,10 @@ internal class PreviewReadChecks(
             } catch (e: RuntimeException) {
                 run.traces.add("lane=$lane submission_error=${e.javaClass.simpleName}")
             }
-            if (request.handle == null) request.phase = ReadTracePhase.NOT_SENT
+            if (request.handle == null) {
+                request.phase = ReadTracePhase.NOT_SENT
+                run.invalidatePublication()
+            }
         }
         submit(Lane.ANDROID, run.android) {
 
@@ -249,7 +282,24 @@ internal class PreviewReadChecks(
             }
             finish(run, outcome)
         }.also { main.postDelayed(it, (window.deadlineMillis - SystemClock.elapsedRealtime()).coerceAtLeast(0L)) }
+        cancelNotification(run)
         changed()
+    }
+
+
+    private fun notifyLater(run: Run, before: Long) {
+        if (current !== run || run.revision == before || run.notification != null ||
+            (!run.batch && run.entry == null)) return
+        run.notification = Runnable {
+            run.notification = null
+
+            if (current === run && run.publication == null) changed()
+        }.also { main.postDelayed(it, REDRAW_MS) }
+    }
+
+    private fun cancelNotification(run: Run) {
+        run.notification?.let(main::removeCallbacks)
+        run.notification = null
     }
 
     private fun onTrace(token: Long, event: ReadTraceEvent) {
@@ -258,6 +308,7 @@ internal class PreviewReadChecks(
 
 
         if (event.sharedAndroidWorker && (!run.batch || event.id != ANDROID_SNAPSHOT || event.phase != ReadTracePhase.START)) return
+        val before = run.revision
         val lane = if (event.id == LINUX_SNAPSHOT || event.id == LINUX_CATALOG) Lane.LINUX else Lane.ANDROID
         val request = if (lane == Lane.LINUX) run.linux else run.android
         val snapshot = event.id == ANDROID_SNAPSHOT || event.id == LINUX_SNAPSHOT
@@ -266,10 +317,12 @@ internal class PreviewReadChecks(
             else run.linuxWorkerStarted = event.startedNanos
         }
         if (snapshot && !request.terminal) {
+            val previousProgress = request.progress(Outcome.RUNNING)
             if (event.sharedAndroidWorker || event.phase == ReadTracePhase.SHARED) request.shared = true
 
             if (request.phase != ReadTracePhase.SHARED || event.phase in TERMINAL_OR_FINISH || event.phase == ReadTracePhase.START)
                 request.phase = event.phase
+            if (previousProgress != request.progress(Outcome.RUNNING)) run.invalidatePublication()
         }
 
         if ((snapshot && event.phase in RECEIPTS) || (!snapshot && event.phase == ReadTracePhase.OBSERVED)) {
@@ -282,10 +335,11 @@ internal class PreviewReadChecks(
                 ReadTracePhase.FINISH -> R.string.check_receipt_return
                 else -> R.string.check_receipt_accepted
             })
-            run.receipts[event.id to event.phase] = Row(event.id + "." + event.phase.name, label,
+            run.put(run.receipts, event.id to event.phase, Row(event.id + "." + event.phase.name, label,
                 event.state ?: DataState.WAITING, null, event.recordedAtMillis, context.getString(lane.title),
-                event.response.orEmpty(), receipt = true, lane = lane)
+                event.response.orEmpty(), receipt = true, lane = lane, logPhase = event.phase))
         }
+        notifyLater(run, before)
     }
 
     private fun observe(run: Run, batch: List<Reading>) {
@@ -296,6 +350,7 @@ internal class PreviewReadChecks(
         }
         val now = SystemClock.elapsedRealtimeNanos()
         if (!run.window.openAt(now)) return
+        val before = run.revision
         var androidReturned = false
         for (reading in batch) {
 
@@ -304,7 +359,7 @@ internal class PreviewReadChecks(
             val id = reading.id
             if (run.batch && isPassive(reading, run.window.startMillis, now / NANOS_PER_MS)) {
                 if (!reading.isReceiptOnly() && !reading.fromCpuMask())
-                    run.passive[id] = describe(reading, Lane.PASSIVE, batch = true, existing = true)
+                    run.put(run.passive, id, describe(reading, Lane.PASSIVE, batch = true, existing = true))
                 continue
             }
             val lane = if (id.startsWith("linux.")) Lane.LINUX else Lane.ANDROID
@@ -321,7 +376,7 @@ internal class PreviewReadChecks(
                 if (reading.state == DataState.DENIED || reading.state == DataState.UNAVAILABLE) {
 
                     fun invalidate(rows: MutableMap<String, Row>) {
-                        rows[id]?.let { rows[id] = it.copy(state = reading.state, value = null, time = reading.observedAtMillis) }
+                        rows[id]?.let { run.put(rows, id, it.copy(state = reading.state, value = null, time = reading.observedAtMillis)) }
                     }
                     invalidate(run.fields)
                     invalidate(run.existing)
@@ -333,10 +388,14 @@ internal class PreviewReadChecks(
             val receipt = id == ANDROID_SNAPSHOT || id == LINUX_RECEIPT
             if (receipt) {
                 if (lane == Lane.ANDROID) {
+                    if (run.android.reply != reading.state) run.invalidatePublication()
                     run.android.reply = reading.state
                     androidReturned = true
-                } else run.linux.reply = reading.state
-                run.receipts[id to ReadTracePhase.OBSERVED] = describe(reading, lane, run.batch)
+                } else {
+                    if (run.linux.reply != reading.state) run.invalidatePublication()
+                    run.linux.reply = reading.state
+                }
+                run.put(run.receipts, id to ReadTracePhase.OBSERVED, describe(reading, lane, run.batch))
                 continue
             }
             if (reading.isReceiptOnly() || reading.fromCpuMask()) continue
@@ -348,10 +407,11 @@ internal class PreviewReadChecks(
                 }
                 run.seenSections.add(section)
             }
-            run.fields[id] = describe(reading, lane, run.batch)
+            run.put(run.fields, id, describe(reading, lane, run.batch))
         }
 
         if (androidReturned && !run.batch) finish(run, Outcome.COMPLETE)
+        else notifyLater(run, before)
     }
 
     private fun describe(reading: Reading, lane: Lane, batch: Boolean, existing: Boolean = false): Row {
@@ -375,43 +435,58 @@ internal class PreviewReadChecks(
         return Row(reading.id, reading.label, state, value, reading.observedAtMillis, source, detail, receipt, existing, lane)
     }
 
-    fun leave(route: ReviewRoute) {
-        val run = current ?: return
-        if (route != run.route) finish(run, Outcome.CANCELLED, notify = false)
-    }
+    fun leavePage() { current?.let { finish(it, Outcome.CANCELLED, notify = false) } }
 
     fun clear() {
-        current?.let { finish(it, Outcome.CANCELLED, notify = false) }
+        leavePage()
         batchResult = null
         entryResult = null
         statisticsResult = null
     }
 
+
+    private fun runningReport(run: Run): Report =
+        run.publication ?: report(run, Outcome.RUNNING).also { run.publication = it }
+
     private fun report(run: Run, outcome: Outcome): Report {
-        val missing = if (outcome == Outcome.RUNNING) emptyList() else run.sections.filterNot { it in run.seenSections }.map {
+        val rows = ArrayList<Row>(run.fields.size + run.receipts.size + run.existing.size + run.passive.size +
+            (if (outcome == Outcome.RUNNING) 0 else run.sections.size) + (if (run.batch) batchScope.size else 0))
+        var androidFields = 0
+        var linuxFields = 0
+        for (row in run.fields.values) {
+            rows.add(row)
+            if (row.lane == Lane.ANDROID) androidFields++
+            else if (row.lane == Lane.LINUX) linuxFields++
+        }
+        if (outcome != Outcome.RUNNING) for (section in run.sections) {
+            if (section in run.seenSections) continue
             val state = run.android.reply?.takeIf { st -> st == DataState.DENIED || st == DataState.ERROR }
                 ?: DataState.UNAVAILABLE
-            Row(it.stateId, it.key, state, null, 0L, context.getString(Lane.ANDROID.title),
-                context.getString(if (run.android.phase == ReadTracePhase.NOT_SENT) R.string.check_receipt_not_sent
-                    else R.string.check_no_channel))
+            val notSent = run.android.phase == ReadTracePhase.NOT_SENT
+            rows.add(Row(section.stateId, section.key, state, null, 0L, context.getString(Lane.ANDROID.title),
+                context.getString(if (notSent) R.string.check_receipt_not_sent else R.string.check_no_channel),
+                logPhase = if (notSent) ReadTracePhase.NOT_SENT else ReadTracePhase.NO_RECEIPT))
         }
-        val scope = if (!run.batch) emptyList() else listOf(
-            "scope.vendor" to R.string.check_scope_oem, "scope.audio" to R.string.check_scope_audio,
-            "scope.operations" to R.string.check_scope_operations,
-        ).map { (id, label) ->
-            Row(id, context.getString(label), DataState.UNAVAILABLE, null, 0L,
-                context.getString(Lane.SCOPE.title), context.getString(R.string.check_receipt_not_sent), lane = Lane.SCOPE)
+        rows.addAll(run.receipts.values)
+        var vehicleFields = 0
+        var databaseFields = 0
+        for (row in run.existing.values) {
+            rows.add(row)
+            if (row.receipt) continue
+            if (row.lane == Lane.VEHICLE_SNAPSHOT) vehicleFields++
+            else if (row.lane == Lane.DATABASE_SNAPSHOT) databaseFields++
         }
-        return Report(outcome, run.fields.values.toList() + missing + run.receipts.values + run.existing.values + run.passive.values + scope,
+        rows.addAll(run.passive.values)
+        if (run.batch) rows.addAll(batchScope)
+        return Report(outcome, rows,
             run.sections, run.android.reply, run.linux.reply, run.passive.size, run.android.progress(outcome), run.linux.progress(outcome),
-            run.fields.values.count { it.lane == Lane.ANDROID }, run.fields.values.count { it.lane == Lane.LINUX },
-            run.existing.values.count { it.lane == Lane.VEHICLE_SNAPSHOT && !it.receipt },
-            run.existing.values.count { it.lane == Lane.DATABASE_SNAPSHOT && !it.receipt })
+            androidFields, linuxFields, vehicleFields, databaseFields, run.token)
     }
 
     private fun finish(run: Run, outcome: Outcome, notify: Boolean = true) {
         if (current !== run) return
         current = null
+        cancelNotification(run)
         run.timeout?.let(main::removeCallbacks)
         for ((name, handle) in listOf("android" to run.android.handle, "linux" to run.linux.handle,
             "observer" to run.subscription)) {
@@ -419,8 +494,8 @@ internal class PreviewReadChecks(
                 run.traces.add("cancel_${name}_error=${e.javaClass.simpleName}")
             }
         }
-        val report = report(run, outcome)
         if (run.batch) {
+            val report = report(run, outcome)
             batchResult = report
             persist(run.wall, buildList {
                 add("time_ms=${run.wall} caller=${run.caller} phase=START android_sections=${run.sections.joinToString(",") { it.key }} " +
@@ -428,7 +503,7 @@ internal class PreviewReadChecks(
                 addAll(run.traces)
                 for (row in report.rows) {
                     add("time_ms=${row.time.takeIf { it > 0L } ?: "not_observed"} interface=${safe(row.id)} " +
-                        "phase=${if (row.lane == Lane.SCOPE) ReadTracePhase.NOT_SENT else ReadTracePhase.OBSERVED} " +
+                        "phase=${row.logPhase} " +
                         "lane=${row.lane.name} receipt=${row.receipt} " +
                         "state=${row.state} source=\"${safe(row.source)}\" response=\"${safe(row.value)}\" detail=\"${safe(row.detail)}\"")
                 }
@@ -439,8 +514,8 @@ internal class PreviewReadChecks(
                     "passive_callback_channels=${report.passiveCallbacks} " +
                     "elapsed_ms=${(SystemClock.elapsedRealtime() - run.window.startMillis).coerceAtLeast(0L)}")
             })
-        } else if (run.entry != null) entryResult = run.entry.id to report
-        else statisticsResult = report
+        } else if (run.entry != null) entryResult = run.entry.id to report(run, outcome)
+        else statisticsResult = outcome
         if (notify) changed()
     }
 
@@ -455,6 +530,7 @@ internal class PreviewReadChecks(
 
         private fun safe(value: String?) = boundedReadText(value?.takeIf(String::isNotBlank)) ?: "—"
         private val statisticsRoutes = setOf(SYSTEM_STATISTICS, SYSTEM_STATISTICS_ROOT_DISABLED)
+        private const val REDRAW_MS = 250L
         private const val WINDOW_MS = 5_000L
         private const val ANDROID_SNAPSHOT = "hu.snapshot.state"
         private const val ANDROID_CATALOG = "catalog.read.android"

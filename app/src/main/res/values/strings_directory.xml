@@ -89,7 +89,9 @@
     <string name="directory_turn_left">左转向灯最近回报</string>
     <string name="directory_turn_right">右转向灯最近回报</string>
     <string name="directory_climate_link">空调服务连接状态</string>
-    <string name="directory_radio_power">原厂音响电源</string>
+    <string name="directory_audio_enable_flag">原厂音响软件开启标志</string>
+    <string name="directory_audio_enable_flag_set">已置位（不证明设备供电）</string>
+    <string name="directory_audio_enable_flag_unset">未置位（关闭或组件未就绪）</string>
     <string name="directory_music_volume">系统媒体音量档位</string>
     <string name="directory_music_volume_max">系统媒体音量上限</string>
     <string name="directory_music_active">系统媒体是否活动</string>

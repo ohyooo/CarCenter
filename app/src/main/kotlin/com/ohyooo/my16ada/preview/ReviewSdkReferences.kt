@@ -1,6 +1,7 @@
 package com.ohyooo.my16ada.preview
 
 import com.ohyooo.my16ada.preview.ReviewRoute.*
+import com.ohyooo.my16ada.preview.directory.SdkProductDirectory
 import com.ohyooo.my16ada.sdk.CatalogMeasurement
 import com.ohyooo.my16ada.sdk.ReadingMatcher
 
@@ -138,4 +139,30 @@ internal class ReviewDataSources private constructor(
             else -> screens.getValue(base)
         }
     }
+}
+
+
+internal fun ReviewPage.renderReadingFilter(): ((String) -> Boolean)? = SdkProductDirectory.readingFilter(base) ?: when (base) {
+    TRIP_OVERVIEW, TRIP_A_HISTORY, TRIP_A_DETAILS,
+    DISPLAY_AND_FACTORY_SERVICES, VEHICLE_RECORDS -> dataSources::acceptsReading
+    else -> customRenderPrefixes().takeIf { it.isNotEmpty() }?.let { ReadingMatcher(it)::matches }
+}
+
+private fun ReviewPage.customRenderPrefixes(): List<String> = when (base) {
+    DRIVING_OVERVIEW -> listOf("vehicle.mitsubishi.100", "vehicle.mitsubishi.12.3", "vehicle.mitsubishi.3",
+        "vehicle.mitsubishi.connection", "vehicle.air.14", "vehicle.air.connection",
+        "vehicle.cpu.229.callback.1", "vehicle.cpu.connection")
+    DRIVING_SIGNALS ->
+        listOf("vehicle.mitsubishi", "vehicle.cpu.connection", "vehicle.cpu.229", "vehicle.air")
+    CLIMATE_STATUS -> listOf("vehicle.air", "vehicle.cpu.229.callback.1", "vehicle.cpu.connection")
+    POWER_AND_TEMPERATURES -> listOf("vehicle.mitsubishi.connection", "vehicle.mitsubishi.91",
+        "vehicle.mitsubishi.93", "hu.unit.8")
+    LIGHTING_AND_PARKING -> listOf("vehicle.mitsubishi.connection", "vehicle.mitsubishi.89",
+        "vehicle.mitsubishi.52", "vehicle.mitsubishi.96")
+    NETWORK_AND_AUDIO -> listOf("hu.wifi", "hu.bt", "hu.av.13", "hu.av.state", "hu.audio")
+    SYSTEM_RESOURCES -> listOf("hu.runtime", "hu.storage", "hu.ram", "hu.traffic", "linux.thermal", "linux.thermalType")
+    SENSORS_AND_PERIPHERALS -> listOf("hu.sensor", "hu.sensors", "hu.usb")
+    SYSTEM_STATISTICS -> listOf("hu.runtime.cpu", "hu.runtime.elapsed", "hu.ram.total", "hu.ram.avail",
+        "hu.traffic.rxBytes", "hu.traffic.txBytes", "linux")
+    else -> emptyList()
 }

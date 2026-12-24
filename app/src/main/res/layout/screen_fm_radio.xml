@@ -35,24 +35,24 @@
                         android:layout_height="wrap_content"
                         android:id="@+id/fm_source_title"
                         android:text="@string/trip_fm_frequency" />
-                    <LinearLayout
+                    <com.ohyooo.my16ada.preview.DriveReadoutRow
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:layout_height="@dimen/preview_fm_readout_height">
                         <TextView
                             style="@style/TripFM"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:id="@+id/fm_frequency"
+                            android:maxLines="1"
                             android:text="@string/trip_dash" />
                         <TextView
                             style="@style/TripUnit"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:id="@+id/fm_unit"
-                            android:layout_marginStart="8dp"
+                            android:maxLines="1"
                             android:text="@string/trip_mhz" />
-                    </LinearLayout>
+                    </com.ohyooo.my16ada.preview.DriveReadoutRow>
                     <TextView
                         style="@style/TripQuiet"
                         android:layout_width="wrap_content"

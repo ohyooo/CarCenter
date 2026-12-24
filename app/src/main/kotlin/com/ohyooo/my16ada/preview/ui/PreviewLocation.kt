@@ -1,4 +1,4 @@
-package com.ohyooo.my16ada.preview
+package com.ohyooo.my16ada.preview.ui
 
 import android.Manifest
 import android.content.Context
@@ -7,6 +7,7 @@ import android.util.Log
 import android.view.View
 import com.ohyooo.my16ada.R
 import com.ohyooo.my16ada.databinding.ScreenLocationDetailsBinding
+import com.ohyooo.my16ada.preview.settingsBinding
 import com.ohyooo.my16ada.sdk.CatalogCaller
 import com.ohyooo.my16ada.sdk.DataState
 import com.ohyooo.my16ada.sdk.InterfaceCatalog
@@ -23,9 +24,15 @@ internal class PreviewLocation(private val context: Context, private val changed
         private set
     var permission: PermissionState? = null
         private set
-    private var requested = false
+    private sealed interface ReadPhase {
+        data object Idle : ReadPhase
+        data object Loading : ReadPhase
+        data class Finished(val sample: LastLocationDetails) : ReadPhase
+    }
+
+    private var phase: ReadPhase = ReadPhase.Idle
+    private var generation = 0L
     private var request: Subscription? = null
-    private var sample: LastLocationDetails? = null
 
     fun enable(value: Boolean, sessionActive: Boolean) {
         refreshPermission()
@@ -44,15 +51,22 @@ internal class PreviewLocation(private val context: Context, private val changed
             clearRead()
             return
         }
-        if (requested) return
-        requested = true
-        request = catalog.readLastLocationDetails(CatalogCaller.LOCATION_DETAILS) { result ->
+        if (phase !== ReadPhase.Idle) return
+        val ticket = ++generation
+        phase = ReadPhase.Loading
+        val subscription = catalog.readLastLocationDetails(CatalogCaller.LOCATION_DETAILS) { result ->
+            if (ticket != generation || phase !== ReadPhase.Loading) return@readLastLocationDetails
             request = null
             refreshPermission()
-            if (optedIn && requested) sample = result
+            if (ticket == generation && optedIn) phase = ReadPhase.Finished(result)
             changed()
         }
-        if (request == null) sample = LastLocationDetails(DataState.UNAVAILABLE)
+        if (ticket != generation || phase !== ReadPhase.Loading) {
+            subscription?.cancel()
+            return
+        }
+        request = subscription
+        if (subscription == null) phase = ReadPhase.Finished(LastLocationDetails(DataState.UNAVAILABLE))
     }
 
     fun reset() {
@@ -61,14 +75,15 @@ internal class PreviewLocation(private val context: Context, private val changed
     }
 
     fun clearRead() {
-        request?.cancel()
+        generation++
+        val old = request
         request = null
-        requested = false
-        sample = null
+        phase = ReadPhase.Idle
+        old?.cancel()
     }
 
-    fun render(root: View, sessionActive: Boolean) = with(ScreenLocationDetailsBinding.bind(root)) {
-        val value = sample?.takeIf { optedIn && sessionActive && permission == PermissionState.GRANTED }
+    fun render(root: View, sessionActive: Boolean) = with(root.settingsBinding(ScreenLocationDetailsBinding::bind)) {
+        val value = (phase as? ReadPhase.Finished)?.sample?.takeIf { optedIn && sessionActive && permission == PermissionState.GRANTED }
         val status = when {
             permission == PermissionState.DENIED || value?.state == DataState.DENIED -> R.string.st_location_denied
             permission != PermissionState.GRANTED -> R.string.st_location_permission_needed

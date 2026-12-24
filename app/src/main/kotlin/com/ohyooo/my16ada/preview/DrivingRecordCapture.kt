@@ -13,6 +13,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import com.ohyooo.my16ada.R
+import com.ohyooo.my16ada.preview.driving.DrivingRecordParking
 import com.ohyooo.my16ada.sdk.DataState
 import com.ohyooo.my16ada.sdk.Reading
 import com.ohyooo.my16ada.sdk.isReceiptOnly
@@ -28,16 +29,28 @@ private const val STATS = "enabled"
 private const val RETENTION = "retentionDays"
 private const val SAVE_FAILED = "saveFailed"
 
+private val RECORDED_GEAR_CHANNELS = setOf(
+    DRIVE_GEAR_TYPE, DRIVE_GEAR, "vehicle.mitsubishi.100.callback.1", "vehicle.mitsubishi.100.subscription",
+)
 
-internal fun recordedGear(row: Reading, startElapsed: Long, lastElapsed: Long): Pair<String, Long>? {
-    if (row.id != DRIVE_GEAR || row.state != DataState.OK || !row.hasCallbackProof() || row.observedAtMillis <= 0) return null
+private fun Reading.automaticGearLabel(): String? = when (value) {
+    "P (1)" -> "P"
+    "R (2)" -> "R"
+    "N (4)" -> "N"
+    "D (8)" -> "D"
+    else -> null
+}
+
+
+internal fun recordedGear(
+    row: Reading, startElapsed: Long, lastElapsed: Long, automatic: Boolean = false,
+): Pair<String, Long>? {
+    if (row.state != DataState.OK || !row.hasCallbackProof() || row.observedAtMillis <= 0) return null
     val time = row.callbackReceipt?.receivedAtElapsedMillis ?: return null
     if (time <= startElapsed || time <= lastElapsed) return null
-    val value = when (row.value) {
-        "P (1)" -> "P"
-        "R (2)" -> "R"
-        "N (4)" -> "N"
-        "D (8)" -> "D"
+    val value = when {
+        row.id == DRIVE_SHIFT && row.value == "R (1)" -> "R"
+        automatic && row.id == DRIVE_GEAR -> row.automaticGearLabel() ?: return null
         else -> return null
     }
     return value to time
@@ -55,12 +68,15 @@ internal class DrivingRecordCapture(
     private var connected = false
     private var draft: Draft? = null
     private val main = Handler(Looper.getMainLooper())
+    private val parking = DrivingRecordParking(main, onChanged)
+    private val gearReadings = mutableMapOf<String, Reading>()
+    val parked: Boolean get() = parking.confirmed
     private var lastFixMillis: Long? = null
     private var sessionFixes = 0
     private val autoSave = object : Runnable {
         override fun run() {
             val current = draft ?: return
-            val next = Draft(System.currentTimeMillis(), SystemClock.elapsedRealtime())
+            val next = Draft(System.currentTimeMillis(), SystemClock.elapsedRealtime(), current.trip)
             next.confirmed = current.confirmed
             draft = next
             save(current, next.wall, next.elapsed)
@@ -75,10 +91,15 @@ internal class DrivingRecordCapture(
     val statsEnabled get() = prefs.getBoolean(STATS, false)
     val retentionDays get() = prefs.getInt(RETENTION, 0)
     val lastSaveFailed get() = prefs.getBoolean(SAVE_FAILED, false)
+    val remainingFixes get() = MAX_RECORDED_FIXES - sessionFixes
     val canStartGps get() = draft?.let { hasActiveSession && it.confirmed && sessionFixes < MAX_RECORDED_FIXES } == true
     private val hasActiveSession get() = connected && visible && statsEnabled
 
-    private class Draft(val wall: Long, val elapsed: Long) {
+    private class Draft(
+        val wall: Long,
+        val elapsed: Long,
+        val trip: DrivingRecordStore.Trip = DrivingRecordStore.Trip(),
+    ) {
         var count = 0
         var gear: String? = null
         var gearAt: Long? = null
@@ -93,12 +114,15 @@ internal class DrivingRecordCapture(
     fun foreground(active: Boolean) {
         if (visible == active) return
         visible = active
+        parking.foreground(active)
         if (active) beginIfReady() else finish()
     }
 
     fun session(active: Boolean) {
         if (connected == active) return
         connected = active
+        gearReadings.clear()
+        parking.session(active)
         if (active) beginIfReady() else finish()
     }
 
@@ -114,6 +138,22 @@ internal class DrivingRecordCapture(
     }
 
     fun observe(rows: List<Reading>) {
+        if (!connected) return
+        parking.observe(rows)
+        var sourceLost = false
+        var newAutomatic: Reading? = null
+        var newSelector: Reading? = null
+        for (row in rows) {
+            val id = row.id
+            if (id == "vehicle.mitsubishi.connection" && row.state != DataState.CACHED && row.state != DataState.OK) {
+                sourceLost = true
+                gearReadings.clear()
+                break
+            }
+            if (id in RECORDED_GEAR_CHANNELS) gearReadings[id] = row
+            if (id == DRIVE_GEAR) newAutomatic = row
+            if (id == DRIVE_SHIFT && newSelector == null) newSelector = row
+        }
         val current = draft ?: return
         if (gpsEnabled && !permissionGranted()) stopGps(R.string.record_gps_denied, clear = true)
         if (!current.confirmed && rows.any { row ->
@@ -125,8 +165,15 @@ internal class DrivingRecordCapture(
             if (!gpsEnabled) gpsStatus = R.string.record_gps_off
             onChanged()
         }
-        val gear = rows.firstOrNull { it.id == DRIVE_GEAR } ?: return
-        val value = recordedGear(gear, current.elapsed, current.lastGearElapsed) ?: return
+        if (sourceLost || (newAutomatic == null && newSelector == null)) return
+        val automatic = gearReadings[DRIVE_GEAR_TYPE].reportsAutomaticGearType()
+        val primary = if (automatic) driveGearReport(gearReadings)?.takeIf {
+            it.id == DRIVE_GEAR && it.state == DataState.OK && it.hasCallbackProof() &&
+                it.observedAtMillis > 0 && it.automaticGearLabel() != null
+        } else null
+
+        val gear = (if (primary != null) newAutomatic?.takeIf { it === primary } else newSelector) ?: return
+        val value = recordedGear(gear, current.elapsed, current.lastGearElapsed, automatic) ?: return
         current.gear = value.first
         current.lastGearElapsed = value.second
         current.gearAt = gear.observedAtMillis
@@ -157,15 +204,15 @@ internal class DrivingRecordCapture(
                 val elapsed = location.elapsedRealtimeNanos / NANOS_PER_MILLISECOND
                 if (lastFixMillis?.let { elapsed - it < GPS_MIN_SPACING_MS } == true) return
                 val offset = elapsed - current.elapsed
-                val previous = current.points.lastOrNull()
+                val previous = lastFixMillis
                 val point = RecordedFix(location.latitude, location.longitude, location.time, offset,
-                    newSegment || previous == null || offset - previous.offsetMillis > GPS_MAX_CONTIGUOUS_GAP_MS)
+                    newSegment || previous == null || elapsed - previous > GPS_MAX_CONTIGUOUS_GAP_MS)
                 if (!point.valid()) return
                 lastFixMillis = elapsed
                 current.points.add(point)
                 newSegment = false
                 if (++sessionFixes >= MAX_RECORDED_FIXES) stopGps(R.string.record_gps_limit)
-                else if (gpsStatus != R.string.record_gps_receiving) {
+                else {
                     gpsStatus = R.string.record_gps_receiving
                     onChanged()
                 }
@@ -200,7 +247,7 @@ internal class DrivingRecordCapture(
         val observer = lease
         lease = null
         if (observer != null) {
-            try { locations?.removeUpdates(observer) } catch (_: RuntimeException) {   }
+            try { locations?.removeUpdates(observer) } catch (_: RuntimeException) {  }
         }
         if (clear) draft?.points?.clear()
         gpsStatus = reason
@@ -236,11 +283,10 @@ internal class DrivingRecordCapture(
     }
 
     private fun save(current: Draft, endedAt: Long, endedElapsed: Long) {
-        if (current.count == 0 && current.points.isEmpty()) return
         val fixes = current.points
         val record = DrivingRecord(0, current.wall, endedAt, (endedElapsed - current.elapsed).coerceAtLeast(0),
             current.count, current.gear, current.gearAt, fixes.size)
-        store.save(record, fixes, retentionDays, ::permissionGranted) { result ->
+        store.save(current.trip, record, fixes, retentionDays, ::permissionGranted) { result ->
             if (result.isFailure || result.getOrNull() != null) {
                 prefs.edit().putBoolean(SAVE_FAILED, result.isFailure).apply()
                 onSaved(result.isSuccess)

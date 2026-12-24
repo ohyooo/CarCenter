@@ -36,6 +36,16 @@
             android:background="@drawable/preview_selected" />
     </LinearLayout>
     <TextView
+        android:id="@+id/trip_record_consumer_error"
+        style="@style/TripQuiet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:textColor="@color/md_theme_error"
+        android:text="@string/record_consumer_failed"
+        android:visibility="gone" />
+    <TextView
         android:id="@+id/trip_record_save_error"
         style="@style/TripQuiet"
         android:layout_width="match_parent"
@@ -62,4 +72,12 @@
             android:gravity="center"
             android:text="@string/record_loading" />
     </FrameLayout>
+    <Button
+        android:id="@+id/trip_record_more"
+        style="@style/PreviewButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
+        android:text="@string/record_more"
+        android:visibility="gone" />
 </LinearLayout>

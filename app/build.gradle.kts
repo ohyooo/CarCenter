@@ -41,6 +41,7 @@ android {
 
 dependencies {
     implementation(project(":sdk"))
+    implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.kotlinx.coroutines.android)

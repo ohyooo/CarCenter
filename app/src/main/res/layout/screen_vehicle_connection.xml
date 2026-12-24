@@ -25,15 +25,13 @@
                 android:orientation="vertical"
                 android:minHeight="200dp"
                 android:gravity="center_vertical">
-                <LinearLayout
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:baselineAligned="false">
+                    android:layout_height="wrap_content">
                     <FrameLayout
                         android:layout_width="68dp"
                         android:layout_height="68dp"
+                        android:layout_gravity="start|center_vertical"
                         android:background="@drawable/st_round_surface">
                         <ImageView
                             android:layout_width="28dp"
@@ -44,15 +42,12 @@
                             android:contentDescription="@null"
                             android:layout_gravity="center" />
                     </FrameLayout>
-                    <Space
-                        android:layout_width="20dp"
-                        android:layout_height="1dp"
-                        android:importantForAccessibility="no" />
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:layout_weight="1">
+                        android:layout_gravity="start|center_vertical"
+                        android:layout_marginStart="88dp"
+                        android:orientation="vertical">
                         <TextView
                             style="@style/StMuted"
                             android:layout_width="match_parent"
@@ -72,7 +67,7 @@
                             android:text="@string/st_phase_hint"
                             android:layout_marginTop="6dp" />
                     </LinearLayout>
-                </LinearLayout>
+                </FrameLayout>
                 <ProgressBar
                     android:id="@+id/st_connection_spinner"
                     android:visibility="gone"
@@ -114,7 +109,6 @@
         android:text="@string/st_disconnect"
         android:enabled="true"
         android:layout_marginTop="12dp"
-        android:tag="DISCONNECT_VEHICLE"
         android:clickable="true"
         android:focusable="true" />
 </LinearLayout>

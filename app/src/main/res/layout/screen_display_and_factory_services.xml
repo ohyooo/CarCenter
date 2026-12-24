@@ -1,153 +1,147 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools" tools:context="com.ohyooo.my16ada.preview.PreviewActivity"
-    style="@style/StScreen"
+    tools:layout_width="664dp"
+    tools:layout_height="388dp"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    tools:layout_width="664dp"
-    tools:layout_height="388dp">
-    <ScrollView
+    android:fillViewport="false"
+    android:scrollbars="vertical">
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="false"
-        android:scrollbars="vertical">
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
         <LinearLayout
+            style="@style/StCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp">
             <LinearLayout
-                style="@style/StCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingTop="0dp"
-                android:paddingBottom="0dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:minHeight="48dp">
+                <TextView
+                    style="@style/StHeading"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:baselineAligned="false"
-                    android:minHeight="48dp">
-                    <TextView
-                        style="@style/StHeading"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_display_title"
-                        android:layout_weight="1" />
-                    <TextView
-                        style="@style/StMuted"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_live_public_read" />
-                </LinearLayout>
-                <View style="@style/PreviewHorizontalDivider" />
-                <LinearLayout style="@style/StReadoutRow">
-                    <TextView
-                        style="@style/StReadoutLabel"
-                        android:text="@string/st_live_backlight_scope" />
-                    <TextView
-                        style="@style/StReadoutValue"
-                        android:id="@+id/st_backlight"
-                        android:text="@string/st_backlight_value"
-                        tools:text="@string/st_backlight_value" />
-                </LinearLayout>
-                <View style="@style/PreviewHorizontalDivider" />
-                <LinearLayout style="@style/StReadoutRow">
-                    <TextView
-                        style="@style/StReadoutLabel"
-                        android:text="@string/st_sleep_screen_label" />
-                    <TextView
-                        style="@style/StReadoutValue"
-                        android:id="@+id/st_sleep_screen"
-                        android:text="@string/st_placeholder"
-                        tools:text="@string/st_placeholder" />
-                </LinearLayout>
-                <View style="@style/PreviewHorizontalDivider" />
-                <LinearLayout style="@style/StReadoutRow">
-                    <TextView
-                        style="@style/StReadoutLabel"
-                        android:text="@string/st_live_input_scope" />
-                    <TextView
-                        style="@style/StReadoutValue"
-                        android:id="@+id/st_display_input"
-                        android:text="@string/st_display_input_value"
-                        tools:text="@string/st_display_input_value" />
-                </LinearLayout>
+                    android:text="@string/st_display_title"
+                    android:layout_weight="1" />
+                <TextView
+                    style="@style/StMuted"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_live_public_read" />
             </LinearLayout>
-            <LinearLayout
-                style="@style/StCard"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginTop="12dp"
-                android:paddingTop="0dp"
-                android:paddingBottom="0dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:baselineAligned="false"
-                    android:minHeight="48dp">
-                    <TextView
-                        style="@style/StHeading"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_oem_title"
-                        android:layout_weight="1" />
-                    <TextView
-                        style="@style/StMuted"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/st_live_oem_code_hint" />
-                </LinearLayout>
-                <View style="@style/PreviewHorizontalDivider" />
-                <LinearLayout style="@style/StReadoutRow">
-                    <TextView
-                        style="@style/StReadoutLabel"
-                        android:text="@string/st_hmi_version_label" />
-                    <TextView
-                        style="@style/StReadoutValue"
-                        android:id="@+id/st_hmi_version"
-                        android:text="@string/st_backlight_value"
-                        tools:text="@string/st_backlight_value" />
-                </LinearLayout>
-                <View style="@style/PreviewHorizontalDivider" />
-                <LinearLayout style="@style/StReadoutRow">
-                    <TextView
-                        style="@style/StReadoutLabel"
-                        android:text="@string/st_clock_flag_label" />
-                    <TextView
-                        style="@style/StReadoutValue"
-                        android:id="@+id/st_clock_flag"
-                        android:text="@string/st_display_input_value"
-                        tools:text="@string/st_display_input_value" />
-                </LinearLayout>
-                <View style="@style/PreviewHorizontalDivider" />
-                <LinearLayout style="@style/StReadoutRow">
-                    <TextView
-                        style="@style/StReadoutLabel"
-                        android:text="@string/st_oem_update_label" />
-                    <TextView
-                        style="@style/StReadoutValue"
-                        android:id="@+id/st_oem_update"
-                        android:text="@string/st_oem_update_value" />
-                </LinearLayout>
-                <View style="@style/PreviewHorizontalDivider" />
-                <LinearLayout style="@style/StReadoutRow">
-                    <TextView
-                        style="@style/StReadoutLabel"
-                        android:text="@string/st_oem_log_label" />
-                    <TextView
-                        style="@style/StReadoutValue"
-                        android:id="@+id/st_oem_log"
-                        android:text="@string/st_backlight_value"
-                        tools:text="@string/st_backlight_value" />
-                </LinearLayout>
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/StReadoutRow">
+                <TextView
+                    style="@style/StReadoutLabel"
+                    android:text="@string/st_live_backlight_scope" />
+                <TextView
+                    style="@style/StReadoutValue"
+                    android:id="@+id/st_backlight"
+                    android:text="@string/st_backlight_value"
+                    tools:text="@string/st_backlight_value" />
+            </LinearLayout>
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/StReadoutRow">
+                <TextView
+                    style="@style/StReadoutLabel"
+                    android:text="@string/st_sleep_screen_label" />
+                <TextView
+                    style="@style/StReadoutValue"
+                    android:id="@+id/st_sleep_screen"
+                    android:text="@string/st_placeholder"
+                    tools:text="@string/st_placeholder" />
+            </LinearLayout>
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/StReadoutRow">
+                <TextView
+                    style="@style/StReadoutLabel"
+                    android:text="@string/st_live_input_scope" />
+                <TextView
+                    style="@style/StReadoutValue"
+                    android:id="@+id/st_display_input"
+                    android:text="@string/st_display_input_value"
+                    tools:text="@string/st_display_input_value" />
             </LinearLayout>
         </LinearLayout>
-    </ScrollView>
-</LinearLayout>
+        <LinearLayout
+            style="@style/StCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="12dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:minHeight="48dp">
+                <TextView
+                    style="@style/StHeading"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_oem_title"
+                    android:layout_weight="1" />
+                <TextView
+                    style="@style/StMuted"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/st_live_oem_code_hint" />
+            </LinearLayout>
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/StReadoutRow">
+                <TextView
+                    style="@style/StReadoutLabel"
+                    android:text="@string/st_hmi_version_label" />
+                <TextView
+                    style="@style/StReadoutValue"
+                    android:id="@+id/st_hmi_version"
+                    android:text="@string/st_backlight_value"
+                    tools:text="@string/st_backlight_value" />
+            </LinearLayout>
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/StReadoutRow">
+                <TextView
+                    style="@style/StReadoutLabel"
+                    android:text="@string/st_clock_flag_label" />
+                <TextView
+                    style="@style/StReadoutValue"
+                    android:id="@+id/st_clock_flag"
+                    android:text="@string/st_display_input_value"
+                    tools:text="@string/st_display_input_value" />
+            </LinearLayout>
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/StReadoutRow">
+                <TextView
+                    style="@style/StReadoutLabel"
+                    android:text="@string/st_oem_update_label" />
+                <TextView
+                    style="@style/StReadoutValue"
+                    android:id="@+id/st_oem_update"
+                    android:text="@string/st_oem_update_value" />
+            </LinearLayout>
+            <View style="@style/PreviewHorizontalDivider" />
+            <LinearLayout style="@style/StReadoutRow">
+                <TextView
+                    style="@style/StReadoutLabel"
+                    android:text="@string/st_oem_log_label" />
+                <TextView
+                    style="@style/StReadoutValue"
+                    android:id="@+id/st_oem_log"
+                    android:text="@string/st_backlight_value"
+                    tools:text="@string/st_backlight_value" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

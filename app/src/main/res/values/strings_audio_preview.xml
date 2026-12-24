@@ -3,6 +3,7 @@
     <item name="audio_review_binding" type="id" />
 
     <dimen name="preview_fm_footer_height">76dp</dimen>
+    <dimen name="preview_fm_readout_height">84dp</dimen>
     <style name="AudioAction" parent="PreviewButton">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>

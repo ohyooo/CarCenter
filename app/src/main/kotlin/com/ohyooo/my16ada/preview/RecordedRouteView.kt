@@ -15,8 +15,9 @@ import kotlin.math.min
 public class RecordedRouteView(context: Context, attrs: AttributeSet) : View(context, attrs) {
     private var points: List<RecordedFix> = emptyList()
     private val existing = Path()
-    private var x = FloatArray(0)
-    private var y = FloatArray(0)
+    private var x = EMPTY_COORDINATES
+    private var y = EMPTY_COORDINATES
+    private var segmentStarts = EMPTY_SEGMENTS
     private var position = 0
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = resources.displayMetrics.density * 2f }
     @Suppress("DEPRECATION")
@@ -42,30 +43,54 @@ public class RecordedRouteView(context: Context, attrs: AttributeSet) : View(con
     private fun project() {
         existing.reset()
         val series = points
-        x = FloatArray(series.size)
-        y = FloatArray(series.size)
-        if (series.isEmpty() || width <= 0 || height <= 0) { invalidate(); return }
+        if (series.isEmpty() || width <= 0 || height <= 0) {
+            x = EMPTY_COORDINATES
+            y = EMPTY_COORDINATES
+            segmentStarts = EMPTY_SEGMENTS
+            invalidate()
+            return
+        }
+        if (x.size != series.size) {
+            x = FloatArray(series.size)
+            y = FloatArray(series.size)
+        }
         val origin = series.first()
         val longitudeScale = max(0.000_001, cos(Math.toRadians(origin.latitude)))
-        val east = DoubleArray(series.size) { index ->
-            val delta = series[index].longitude - origin.longitude
+        fun east(fix: RecordedFix): Double {
+            val delta = fix.longitude - origin.longitude
             val adjusted = if (delta > 180) delta - 360 else if (delta < -180) delta + 360 else delta
-            adjusted * longitudeScale
+            return adjusted * longitudeScale
         }
-        val south = DoubleArray(series.size) { origin.latitude - series[it].latitude }
-        val left = east.minOrNull() ?: return
-        val right = east.maxOrNull() ?: return
-        val top = south.minOrNull() ?: return
-        val bottom = south.maxOrNull() ?: return
+        var left = Double.POSITIVE_INFINITY
+        var right = Double.NEGATIVE_INFINITY
+        var top = Double.POSITIVE_INFINITY
+        var bottom = Double.NEGATIVE_INFINITY
+        var segments = 0
+        for (index in series.indices) {
+            val fix = series[index]
+            val e = east(fix)
+            val s = origin.latitude - fix.latitude
+            left = min(left, e)
+            right = max(right, e)
+            top = min(top, s)
+            bottom = max(bottom, s)
+            if (index == 0 || fix.newSegment) segments++
+        }
+        if (segmentStarts.size != segments) segmentStarts = IntArray(segments)
         val pad = 12f * resources.displayMetrics.density
         val scale = min((width - pad * 2).coerceAtLeast(1f) / max(right - left, 0.000_001),
             (height - pad * 2).coerceAtLeast(1f) / max(bottom - top, 0.000_001))
         val centerX = (left + right) / 2
         val centerY = (top + bottom) / 2
+        var segment = 0
         for (i in series.indices) {
-            x[i] = (width / 2 + (east[i] - centerX) * scale).toFloat()
-            y[i] = (height / 2 + (south[i] - centerY) * scale).toFloat()
-            if (i == 0 || series[i].newSegment) existing.moveTo(x[i], y[i]) else existing.lineTo(x[i], y[i])
+            val fix = series[i]
+            x[i] = (width / 2 + (east(fix) - centerX) * scale).toFloat()
+            y[i] = (height / 2 + (origin.latitude - fix.latitude - centerY) * scale).toFloat()
+            if (i == 0 || fix.newSegment) {
+                segmentStarts[segment++] = i
+                existing.moveTo(x[i], y[i])
+            } else existing.lineTo(x[i], y[i])
         }
         invalidate()
     }
@@ -79,9 +104,14 @@ public class RecordedRouteView(context: Context, attrs: AttributeSet) : View(con
         paint.style = Paint.Style.FILL
         val density = resources.displayMetrics.density
 
-        for (i in points.indices) if (i == 0 || points[i].newSegment) canvas.drawCircle(x[i], y[i], density * 2f, paint)
+        for (i in segmentStarts) canvas.drawCircle(x[i], y[i], density * 2f, paint)
         paint.color = accent
         val index = position.coerceIn(x.indices)
         canvas.drawCircle(x[index], y[index], density * 4f, paint)
+    }
+
+    private companion object {
+        val EMPTY_COORDINATES = FloatArray(0)
+        val EMPTY_SEGMENTS = IntArray(0)
     }
 }

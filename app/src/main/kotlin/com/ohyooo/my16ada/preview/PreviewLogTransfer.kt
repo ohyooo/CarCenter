@@ -10,6 +10,8 @@ import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
 import java.util.UUID
+import java.util.concurrent.ScheduledThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 
 internal const val PREVIEW_UPLOAD_REPORT_PREFIX = "upload_report_"
 internal val previewLogName = Regex("(?:[0-9]{8}-[0-9]{4}-[0-9]+|(?:one_key_tests_|$PREVIEW_UPLOAD_REPORT_PREFIX)[0-9]{8}-[0-9]{6}-[0-9]{3}(?:-[0-9]+)?)[.]log")
@@ -18,7 +20,7 @@ private val previewLogHost = Regex("[A-Za-z0-9.\\[\\]:-]{1,253}")
 internal const val PREVIEW_LOG_FILE_BYTES = 4L * 1024 * 1024
 internal const val PREVIEW_LOG_PARALLEL_UPLOADS = 8
 
-internal data class PreviewTransfer(val accepted: Boolean, val diagnostics: String)
+internal data class PreviewTransfer(val accepted: Boolean, val diagnostics: String, val receiptUnconfirmed: Boolean = false)
 
 
 internal class PreviewTransferCancellation {
@@ -83,6 +85,12 @@ internal class PreviewLogTransfer(
                 var phaseStarted = System.nanoTime()
                 var code: Int? = null
                 var connection: HttpURLConnection? = null
+                var sendDeadline: Long? = null
+                fun deadlinePassed() = sendDeadline?.let { System.nanoTime() - it >= 0L } == true
+                fun checkDeadline() {
+                    cancellation?.check()
+                    if (deadlinePassed()) throw SocketTimeoutException("Log POST deadline exceeded")
+                }
                 val address = target.host.takeIf(previewLogHost::matches)?.let { "$it:${target.port}" } ?: "unavailable"
                 fun record(now: Long, outcome: String) {
                     traces += "stage=$phase result=$outcome status=${code ?: "none"} " +
@@ -114,36 +122,52 @@ internal class PreviewLogTransfer(
                         begin("CONNECT")
                         http.connect()
                         begin("SEND")
-                        cancellation?.check()
-                        http.outputStream.use { output ->
-                            output.write(prefix)
-                            var remaining = sealedSize
-                            val buffer = ByteArray(8 * 1024)
-                            while (remaining > 0L) {
-                                cancellation?.check()
-                                val read = input.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
-                                if (read <= 0) throw IOException("Sealed file changed")
-                                output.write(buffer, 0, read)
-                                remaining -= read
+                        val limit = phaseStarted + TimeUnit.MILLISECONDS.toNanos(SEND_DEADLINE_MS)
+                        sendDeadline = limit
+
+                        val timer = sendTimers.schedule(Runnable { http.disconnect() }, (limit - System.nanoTime()).coerceAtLeast(0L),
+                            TimeUnit.NANOSECONDS)
+                        try {
+                            checkDeadline()
+                            http.outputStream.use { output ->
+                                output.write(prefix)
+                                var remaining = sealedSize
+                                val buffer = ByteArray(8 * 1024)
+                                while (remaining > 0L) {
+                                    checkDeadline()
+                                    val read = input.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
+                                    if (read <= 0) throw IOException("Sealed file changed")
+                                    output.write(buffer, 0, read)
+                                    remaining -= read
+                                }
+                                checkDeadline()
+                                output.write(suffix)
                             }
-                            output.write(suffix)
+                            begin("WAIT_HTTP")
+                            checkDeadline()
+                            code = http.responseCode.takeIf { it in 100..599 }
+                        } finally {
+                            if (timer.cancel(false)) sendTimers.purge()
                         }
-                        begin("WAIT_HTTP")
-                        code = http.responseCode.takeIf { it in 100..599 }
                     }
                     record(System.nanoTime(), when (code) {
                         HttpURLConnection.HTTP_OK -> "OK"
-                        null -> "NO_HTTP_STATUS"
+                        null -> if (deadlinePassed()) "TOTAL_TIMEOUT" else "NO_HTTP_STATUS"
                         else -> "HTTP_ERROR"
                     })
-                    return PreviewTransfer(code == HttpURLConnection.HTTP_OK, traces.joinToString("\n"))
+                    return PreviewTransfer(code == HttpURLConnection.HTTP_OK, traces.joinToString("\n"), receiptUnconfirmed = code == null)
                 } catch (e: Exception) {
-                    record(System.nanoTime(), if (cancellation?.stopped == true) "CANCELLED" else "ERROR")
-                    traces += "exception=${e.javaClass.simpleName} body_may_have_been_sent=${phase == "SEND" || phase == "WAIT_HTTP"}"
+                    val uncertain = phase == "SEND" || phase == "WAIT_HTTP"
+                    record(System.nanoTime(), when {
+                        cancellation?.stopped == true -> "CANCELLED"
+                        deadlinePassed() -> "TOTAL_TIMEOUT"
+                        else -> "ERROR"
+                    })
+                    traces += "exception=${e.javaClass.simpleName} body_may_have_been_sent=$uncertain"
                     traces += previewLogStack(e)
                     val connectFailure = e is UnknownHostException || e is SocketException || e is SocketTimeoutException
                     if (cancellation?.stopped == true || phase != "CONNECT" || !connectFailure || index == targets.lastIndex) {
-                        return PreviewTransfer(false, traces.joinToString("\n"))
+                        return PreviewTransfer(false, traces.joinToString("\n"), receiptUnconfirmed = uncertain)
                     }
                 } finally {
                     connection?.let { http -> cancellation?.detach(http); http.disconnect() }
@@ -153,6 +177,16 @@ internal class PreviewLogTransfer(
         } catch (e: Exception) {
             if (cancellation?.stopped == true) PreviewTransfer(false, local("CANCELLED"))
             else PreviewTransfer(false, "${local("ERROR")}\n${previewLogStack(e)}")
+        }
+    }
+
+    private companion object {
+        const val SEND_DEADLINE_MS = 30_000L
+        val sendTimers = ScheduledThreadPoolExecutor(PREVIEW_LOG_PARALLEL_UPLOADS) {
+            Thread(it, "CarCenter-LogDeadline").apply { isDaemon = true }
+        }.apply {
+            setKeepAliveTime(SEND_DEADLINE_MS, TimeUnit.MILLISECONDS)
+            allowCoreThreadTimeOut(true)
         }
     }
 }

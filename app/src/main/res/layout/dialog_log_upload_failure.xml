@@ -54,13 +54,11 @@
         <Button
             android:id="@+id/dialog_cancel"
             style="@style/PreviewDialogAction"
-            android:tag="back"
             android:text="@string/dlg_back" />
 
         <Button
             android:id="@+id/dialog_confirm"
             style="@style/PreviewDialogMainAction"
-            android:tag="confirm"
             android:text="@string/dlg_retry" />
     </LinearLayout>
 </LinearLayout>

@@ -61,38 +61,95 @@ internal class DrivingRecordStore(context: Context) {
         prune(db.writableDatabase, days, System.currentTimeMillis())
     }
 
-    fun all(retentionDays: Int, result: (Result<List<DrivingRecord>>) -> Unit) = run(result) {
+    data class History(val items: List<DrivingRecord>, val more: Boolean, val selected: DrivingRecord?)
+
+    fun history(
+        retentionDays: Int, limit: Int?, selected: Long?, before: Long?, result: (Result<History>) -> Unit,
+    ) = run(result) {
         val connection = db.writableDatabase
         prune(connection, retentionDays, System.currentTimeMillis())
-        connection.query("records", SUMMARY, null, null, null, null, "id DESC").use { cursor ->
-            buildList { while (cursor.moveToNext()) add(cursor.summary()) }
+        val items = ArrayList<DrivingRecord>()
+        val more = connection.query("records", SUMMARY, before?.let { "id < ?" },
+            before?.let { arrayOf(it.toString()) }, null, null, "id DESC",
+            limit?.let { (it + 1).toString() }).use { cursor ->
+            while (cursor.moveToNext()) {
+                if (items.size == limit) return@use true
+                items.add(cursor.summary())
+            }
+            false
         }
+        History(items, more, selected?.let { id ->
+            items.firstOrNull { it.id == id } ?: if (more || before != null) connection.summary(id) else null
+        })
+    }
+
+    private fun SQLiteDatabase.summary(id: Long): DrivingRecord? =
+        query("records", SUMMARY, "id = ?", arrayOf(id.toString()), null, null, null).use {
+            if (it.moveToFirst()) it.summary() else null
+        }
+
+
+    class Trip {
+        var id: Long? = null
+        var elapsed: Long = 0
+        var gap = false
     }
 
     fun save(
-        record: DrivingRecord, fixes: List<RecordedFix>, retentionDays: Int,
+        trip: Trip, record: DrivingRecord, fixes: List<RecordedFix>, retentionDays: Int,
         canKeepPoints: () -> Boolean, result: (Result<Long?>) -> Unit,
     ) = run(result) {
+        val offset = trip.elapsed
+        trip.elapsed += record.durationMillis
+        val gap = trip.gap
+        trip.gap = true
+        if (fixes.isEmpty() && record.gearReports == 0) return@run null
+        val connection = db.writableDatabase
+        prune(connection, retentionDays, record.endedAt)
+
+        val previous = trip.id?.let { connection.summary(it) }
+        val base = if (previous == null) 0L else offset
+        trip.elapsed = base + record.durationMillis
         val points = JSONArray()
         if (fixes.isNotEmpty() && canKeepPoints()) {
             for (fix in fixes) if (fix.valid()) points.put(JSONArray().put(fix.latitude).put(fix.longitude)
-                .put(fix.timeMillis).put(fix.offsetMillis).put(fix.newSegment))
+                .put(fix.timeMillis).put(base + fix.offsetMillis).put(fix.newSegment || (gap && points.length() == 0)))
         }
-        val connection = db.writableDatabase
+        val json = points.toString()
         val keepPoints = points.length() != 0 && canKeepPoints()
         if (!keepPoints && record.gearReports == 0) return@run null
         val values = ContentValues().apply {
-            put("began", record.beganAt)
+            put("began", previous?.beganAt ?: record.beganAt)
             put("ended", record.endedAt)
-            put("duration", record.durationMillis)
-            put("gear_count", record.gearReports)
-            put("last_gear", record.lastGear)
-            put("last_gear_at", record.lastGearAt)
-            put("point_count", if (keepPoints) points.length() else 0)
-            put("points", if (keepPoints) points.toString() else "[]")
+            put("duration", trip.elapsed)
+            put("gear_count", ((previous?.gearReports ?: 0).toLong() + record.gearReports).coerceAtMost(Int.MAX_VALUE.toLong()))
+            put("last_gear", record.lastGear ?: previous?.lastGear)
+            put("last_gear_at", record.lastGearAt ?: previous?.lastGearAt)
+            if (previous == null) {
+                put("point_count", if (keepPoints) points.length() else 0)
+                put("points", if (keepPoints) json else "[]")
+            }
         }
-        prune(connection, retentionDays, record.endedAt)
-        connection.insertOrThrow("records", null, values)
+        if (previous == null) {
+            trip.id = connection.insertOrThrow("records", null, values)
+        } else {
+            connection.beginTransaction()
+            try {
+                check(connection.update("records", values, "id = ?", arrayOf(previous.id.toString())) == 1)
+
+                if (keepPoints) connection.execSQL(
+                    """UPDATE records SET points = CASE WHEN point_count = 0 THEN ?
+                       ELSE substr(points, 1, length(points) - 1) || ',' || substr(?, 2) END,
+                       point_count = point_count + ? WHERE id = ?""",
+                    arrayOf<Any>(json, json, points.length(), previous.id),
+                )
+                connection.setTransactionSuccessful()
+            } finally {
+                connection.endTransaction()
+            }
+        }
+        trip.gap = !keepPoints
+        trip.id
     }
 
     fun points(id: Long, retentionDays: Int, result: (Result<List<RecordedFix>>) -> Unit) =
@@ -103,7 +160,12 @@ internal class DrivingRecordStore(context: Context) {
         connection.beginTransaction()
         try {
             var deleted = 0
-            for (id in ids) deleted += connection.delete("records", "id = ?", arrayOf(id.toString()))
+            connection.compileStatement("DELETE FROM records WHERE id = ?").use { statement ->
+                for (id in ids) {
+                    statement.bindLong(1, id)
+                    deleted += statement.executeUpdateDelete()
+                }
+            }
             connection.setTransactionSuccessful()
             deleted
         } finally {
@@ -113,10 +175,11 @@ internal class DrivingRecordStore(context: Context) {
 
     fun exportDirectory(): File = File(app.filesDir, "driving-exports")
 
-    fun export(id: Long, retentionDays: Int, canExport: () -> Boolean, result: (Result<File>) -> Unit) = run(result) {
-        check(canExport()) { "Location permission is no longer granted" }
+    fun export(id: Long, retentionDays: Int, expectedPoints: Int, canExport: () -> Boolean, result: (Result<File>) -> Unit) = run(result) {
+        check(canExport()) { "Route export is no longer authorized" }
         val fixes = readPoints(id, retentionDays)
-        check(fixes.isNotEmpty()) { "No recorded route" }
+        check(fixes.isNotEmpty() && fixes.size == expectedPoints) { "Recorded route changed" }
+        check(canExport()) { "Route export is no longer authorized" }
         val directory = exportDirectory()
         check(directory.isDirectory || directory.mkdirs())
 
@@ -128,7 +191,7 @@ internal class DrivingRecordStore(context: Context) {
                 out.flush()
                 stream.fd.sync()
             }
-            check(canExport()) { "Location permission is no longer granted" }
+            check(canExport()) { "Route export is no longer authorized" }
             target
         } catch (failure: Exception) {
             val discarded = target.delete()

@@ -6,17 +6,24 @@ import com.ohyooo.my16ada.R
 import com.ohyooo.my16ada.databinding.ScreenSystemStatisticsBinding
 import com.ohyooo.my16ada.preview.ReviewRoute.SYSTEM_STATISTICS
 import com.ohyooo.my16ada.preview.ReviewRoute.SYSTEM_STATISTICS_ROOT_DISABLED
+import com.ohyooo.my16ada.preview.directory.SdkProductDirectory
+import com.ohyooo.my16ada.preview.ui.checkValue
 import com.ohyooo.my16ada.sdk.DataState.CACHED
 import com.ohyooo.my16ada.sdk.DataState.OK
 import com.ohyooo.my16ada.sdk.Reading
-import com.ohyooo.my16ada.sdk.requiresSuTelemetry
 import com.ohyooo.my16ada.sdk.telemetry.LinuxMetrics
 
 internal fun bindLiveDev(
-    root: View, state: PreviewUiState, dispatch: (PreviewAction) -> Unit,
+    root: View, state: PreviewUiState, index: SystemReadingIndex.Stats, dispatch: (PreviewAction) -> Unit,
 ): Unit = when (state.page) {
-    SYSTEM_STATISTICS, SYSTEM_STATISTICS_ROOT_DISABLED ->
-        ScreenSystemStatisticsBinding.bind(root).showPublishedStats(state, dispatch)
+    SYSTEM_STATISTICS, SYSTEM_STATISTICS_ROOT_DISABLED -> {
+        val binding = root.getTag(R.id.dev_stats_screen) as? ScreenSystemStatisticsBinding
+            ?: ScreenSystemStatisticsBinding.bind(root).also {
+                root.setTag(R.id.dev_stats_screen, it)
+                it.devRefreshStats.setOnClickListener { dispatch(PreviewAction.StatisticsClick) }
+            }
+        binding.showPublishedStats(state, index)
+    }
     else -> Unit
 }
 
@@ -29,16 +36,14 @@ private fun Reading?.accepted(unit: String?): String? =
     this?.takeIf { !it.expired && (it.state == OK || it.state == CACHED) && it.unit == unit }
         ?.value?.takeIf { it.isNotEmpty() }
 
-private fun Reading?.whole(unit: String?): String? =
+internal fun Reading?.whole(unit: String?): String? =
     accepted(unit)?.takeIf { raw -> raw.length <= 20 && raw.all { it in '0'..'9' } && raw.toULongOrNull() != null }
 
 private fun Reading?.real(unit: String?, max: Double = Double.MAX_VALUE): String? = accepted(unit)?.takeIf { raw ->
     raw.length <= 20 && decimal.matches(raw) && raw.toDoubleOrNull()?.let { it in 0.0..max } == true
 }
 
-private fun ScreenSystemStatisticsBinding.showPublishedStats(
-    state: PreviewUiState, dispatch: (PreviewAction) -> Unit,
-) {
+private fun ScreenSystemStatisticsBinding.showPublishedStats(state: PreviewUiState, index: SystemReadingIndex.Stats) {
     val context = root.context
     val dash = context.getString(R.string.dev_live_placeholder)
     val rows = state.readings.rows
@@ -46,9 +51,6 @@ private fun ScreenSystemStatisticsBinding.showPublishedStats(
     val stats = state.statistics?.takeIf { allowed && state.connection.active && it.enabled }
     val rootUnavailable = context.getString(if (allowed) R.string.check_stats_unavailable else R.string.check_stats_disabled)
     val linux = if (stats == null) emptyMap() else rows
-    val networkInterfaces = rows.values.count { row ->
-        row.id.startsWith("linux.net.") && row.id.endsWith(".rx.bytes") && row.state == OK && row.whole("B") != null
-    }
     val online = linux["linux.cpu.online"]
     val ticks = linux["linux.cpu.cpu.ticks"]
     val busy = linux["linux.cpu.cpu.busy"]
@@ -62,25 +64,26 @@ private fun ScreenSystemStatisticsBinding.showPublishedStats(
         val row = linux[key]
         return row.format(context, row.whole(unit), unit, rootUnavailable)
     }
-    devRootSettingValue.setText(if (allowed) R.string.dev_root_allowed else R.string.check_stats_root_off)
-    devRootCapabilityValue.setText(when {
+    devRootSettingValue.setDriveText(context.getText(if (allowed) R.string.dev_root_allowed else R.string.check_stats_root_off))
+    devRootCapabilityValue.setDriveText(context.getText(when {
         stats == null -> R.string.dev_root_unknown_sample
-        stats.mounts != null || linux.values.any {
-            it.requiresSuTelemetry && !it.expired && it.state == OK && it.value != null
-        } -> R.string.check_stats_verified
+        stats.mounts != null || index.rootVerified -> R.string.check_stats_verified
         stats.running -> R.string.check_stats_reading
-        linux.values.any { it.requiresSuTelemetry } -> R.string.check_stats_failed
+        index.rootSeen -> R.string.check_stats_failed
         else -> R.string.dev_root_unknown_sample
-    })
+    }))
     devStatsExample.setDriveText(state.statistics?.outcomeLabel?.let {
         context.getString(R.string.check_stats_android_state, context.getString(it))
     } ?: context.getText(R.string.check_stats_public))
-    devStatsOrdinaryValues.setDriveText(ordinary.mapNotNull(rows::get).joinToString("\n") { row ->
-        context.getString(R.string.directory_label_value, row.label,
-            context.checkValue(PreviewReadChecks.Row(row.id, row.label, row.state,
-                SdkProductDirectory.displayValue(context, row), row.observedAtMillis, row.source)))
+    devStatsOrdinaryValues.setDriveText(buildString {
+        for (key in ordinary) {
+            val row = rows[key] ?: continue
+            if (isNotEmpty()) append('\n')
+            append(context.getString(R.string.directory_label_value, row.label,
+                context.checkValue(row.state, SdkProductDirectory.displayValue(context, row))))
+        }
     }.ifBlank { dash })
-    devStatsInterfacesValue.setDriveText(stats?.interfaces?.toString() ?: networkInterfaces.takeIf { it > 0 }?.toString() ?: dash)
+    devStatsInterfacesValue.setDriveText(stats?.interfaces?.toString() ?: index.interfaceCount.takeIf { it > 0 }?.toString() ?: dash)
     devStatsMountsValue.setDriveText(stats?.mounts?.toString() ?: rootUnavailable)
     devStatsOnlineValue.setDriveText(online.format(context,
         online.accepted(null)?.takeIf { it.length <= 64 && onlineMask.matches(it) }, missing = rootUnavailable))
@@ -92,13 +95,15 @@ private fun ScreenSystemStatisticsBinding.showPublishedStats(
     devStatsTicksValue.setDriveText(ticks.format(context, totalTicks, "USER_HZ", rootUnavailable))
     devStatsBusyValue.setDriveText(busy.format(context, busy.real("%", 100.0), "%", rootUnavailable))
     devStatsMemValue.setDriveText(mem.format(context, mem?.let { SdkProductDirectory.displayValue(context, it) }))
-    devStatsLoadValue.setDriveText(if (first.real(null) == null && fifth.real(null) == null &&
-        fifteenth.real(null) == null) rootUnavailable else context.getString(R.string.dev_live_load_values,
-        first.format(context, first.real(null)), fifth.format(context, fifth.real(null)), fifteenth.format(context, fifteenth.real(null))))
+    val firstValue = first.real(null)
+    val fifthValue = fifth.real(null)
+    val fifteenthValue = fifteenth.real(null)
+    devStatsLoadValue.setDriveText(if (firstValue == null && fifthValue == null && fifteenthValue == null) rootUnavailable
+    else context.getString(R.string.dev_live_load_values, first.format(context, firstValue),
+        fifth.format(context, fifthValue), fifteenth.format(context, fifteenthValue)))
     devStatsTasksValue.setDriveText(tasks.format(context, tasks.whole(null), missing = rootUnavailable))
-    devRefreshStats.setText(if (stats?.running == true) R.string.check_stats_reading else R.string.check_stats_read)
+    devRefreshStats.setDriveText(context.getText(if (stats?.running == true) R.string.check_stats_reading else R.string.check_stats_read))
     devRefreshStats.isEnabled = state.connection.active && state.statistics?.canStart == true && !state.statistics.running
-    devRefreshStats.setOnClickListener { dispatch(PreviewAction.StatisticsClick) }
 }
 
 private fun Reading?.format(

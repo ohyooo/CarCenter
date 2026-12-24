@@ -48,6 +48,7 @@ public class VehicleProvider(
     private var sink: ((List<Reading>) -> Unit)? = null
     private val links = mutableMapOf<String, Link>()
     private var app: Context? = null
+    private var fmChecksOnly = false
 
 
     private class SessionPlans {
@@ -60,11 +61,14 @@ public class VehicleProvider(
     }
     private var sessionPlans: SessionPlans? = null
 
-    private companion object {
-        val valueTracedReads = setOf("vehicle.honda.7", "vehicle.honda.9", "vehicle.hmodel.3", "vehicle.hmodel.4",
+    public companion object {
+
+        public fun forFmSafetyChecks(): VehicleProvider = VehicleProvider().apply { fmChecksOnly = true }
+
+        private val valueTracedReads = setOf("vehicle.honda.7", "vehicle.honda.9", "vehicle.hmodel.3", "vehicle.hmodel.4",
             "vehicle.hmodel.5", "vehicle.happ.3", "vehicle.air.3", "vehicle.eco.22", "vehicle.drive.1",
             "vehicle.drive.2", "vehicle.drive.3", "vehicle.drive.4")
-        const val NAV = "com.mitsubishielectric.ada.appservice.navigation.INavigationApService"
+        private const val NAV = "com.mitsubishielectric.ada.appservice.navigation.INavigationApService"
 
 
         private val workers = HashMap<String, ThreadPoolExecutor>()
@@ -75,7 +79,7 @@ public class VehicleProvider(
             ThreadPoolExecutor(0,1,5,TimeUnit.SECONDS,ArrayBlockingQueue(8),
                 { task -> Thread(task, "Vehicle-$key").apply { isDaemon = true } })
         }
-        fun failure(e: Exception) = when (e) {
+        private fun failure(e: Exception) = when (e) {
             is SecurityException -> DataState.DENIED
             is PackageManager.NameNotFoundException, is RemoteException -> DataState.UNAVAILABLE
             is IllegalArgumentException, is IllegalStateException, is java.nio.charset.CharacterCodingException -> DataState.INVALID
@@ -84,7 +88,7 @@ public class VehicleProvider(
     }
 
     internal fun readTurnSignal(result: (TurnSignal?) -> Unit): Boolean =
-        links["mitsubishi"]?.readTurnSignal(result) == true
+        !fmChecksOnly && links["mitsubishi"]?.readTurnSignal(result) == true
 
     internal fun audioLease(): AudioLease? {
         check(Looper.myLooper() === main.looper)
@@ -124,6 +128,10 @@ public class VehicleProvider(
         val ctx = app ?: return
         if (!FirmwareCompatibility.vendorSupported) {
             sink?.invoke(listOf(FirmwareCompatibility.unsupported("vehicle.firmware", "车辆与 Honda 服务", "车辆")))
+            return
+        }
+        if (fmChecksOnly) {
+            ensure(ctx, vehicleInfoPlan())
             return
         }
         val plans = sessionPlans ?: SessionPlans().also { sessionPlans = it }

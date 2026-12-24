@@ -1,4 +1,4 @@
-package com.ohyooo.my16ada.preview
+package com.ohyooo.my16ada.preview.session
 
 import android.content.Context
 import com.ohyooo.my16ada.sdk.AccessStatus

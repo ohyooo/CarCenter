@@ -21,6 +21,9 @@
         android:label="@string/shell_app_name"
         android:theme="@style/AppTheme">
         <receiver
+            android:name="com.ohyooo.my16ada.preview.session.SessionExpiryReceiver"
+            android:exported="false" />
+        <receiver
             android:name="com.ohyooo.my16ada.preview.PreviewBootReceiver"
             android:exported="false">
             <intent-filter>
@@ -32,6 +35,15 @@
             android:authorities="${applicationId}.updates"
             android:exported="false"
             android:grantUriPermissions="true" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.routes"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/route_paths" />
+        </provider>
         <activity
             android:name="com.ohyooo.my16ada.preview.PreviewActivity"
             android:exported="true"

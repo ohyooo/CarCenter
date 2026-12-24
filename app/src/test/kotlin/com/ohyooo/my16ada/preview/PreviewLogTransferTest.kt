@@ -15,7 +15,7 @@ import org.junit.rules.TemporaryFolder
 internal class PreviewLogTransferTest {
     @get:Rule val cache = TemporaryFolder()
 
-    @Test fun uploadsOnlyTheSealedFileWithDemoMultipartFields() {
+    @Test fun uploadsOnlyTheSealedFileWithExpectedMultipartFields() {
         val root = cache.newFolder("20261223-081530-437")
         val file = File(root, "one_key_tests_20261223-081531-268.log").apply { writeText("isolated test line") }
         var received = ""

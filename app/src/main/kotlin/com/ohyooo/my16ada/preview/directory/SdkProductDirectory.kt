@@ -1,25 +1,46 @@
-package com.ohyooo.my16ada.preview
+package com.ohyooo.my16ada.preview.directory
 
 import android.content.Context
-import android.media.AudioManager
 import android.hardware.Sensor
+import android.media.AudioManager
 import com.ohyooo.my16ada.R
+import com.ohyooo.my16ada.preview.DriveValue
+import com.ohyooo.my16ada.preview.ReviewRoute
 import com.ohyooo.my16ada.preview.ReviewRoute.*
+import com.ohyooo.my16ada.preview.Signal
+import com.ohyooo.my16ada.preview.climateConnection
+import com.ohyooo.my16ada.preview.climateFan
+import com.ohyooo.my16ada.preview.driveGearReport
+import com.ohyooo.my16ada.preview.frequency
+import com.ohyooo.my16ada.preview.latestDriveGear
+import com.ohyooo.my16ada.preview.liveSignalCards
+import com.ohyooo.my16ada.preview.setTemperature
+import com.ohyooo.my16ada.preview.session.orderedRows
+import com.ohyooo.my16ada.preview.whole
 import com.ohyooo.my16ada.sdk.DataState
 import com.ohyooo.my16ada.sdk.Reading
+import com.ohyooo.my16ada.sdk.ReadingMatcher
 import com.ohyooo.my16ada.sdk.headunit.AndroidSection
 import com.ohyooo.my16ada.sdk.vehicle.TunerDecoder
 
 
 internal object SdkProductDirectory {
-    private enum class Format { COUNT, REAL, PERCENT, TEXT, SWITCH, BOOLEAN, RANGE, GAUGE, DURATION, SPACE, RECEIPT }
+    private enum class Format { COUNT, REAL, PERCENT, TEXT, SWITCH, BOOLEAN, AUDIO_ENABLE_FLAG, RANGE, GAUGE, DURATION, SPACE, RECEIPT }
 
-    private data class Field(val id: String, val name: Int, val format: Format, val unit: String? = null)
+    private data class Field(val id: String, val name: Int, val format: Format, val unit: String? = null) {
+        val statusIds = when {
+            id.startsWith("vehicle.eco.") && id != "vehicle.eco.connection" ->
+                listOf("vehicle.eco.connection", id.substringBeforeLast('.'))
+            id.startsWith("hu.sensor.") -> listOf("hu.sensors.state")
+            id == "hu.av.13" -> listOf("hu.av.state")
+            else -> AndroidSection.forPrefix(id)?.let { listOf(it.stateId, it.errorId) }.orEmpty()
+        }
+    }
 
 
     private fun scalar(id: String, format: Format, unit: String? = null) = Field(id, 0, format, unit)
 
-    internal data class Section(val name: Int, val samples: List<DirectorySample>)
+    internal data class Section(val name: Int, val rows: List<DirectoryDisplay>)
 
     private val vehicle = listOf(
         Field("vehicle.mitsubishi.connection", R.string.directory_vehicle_service, Format.RECEIPT),
@@ -32,7 +53,7 @@ internal object SdkProductDirectory {
         Field("vehicle.eco.1.instantGaugeLevel", R.string.directory_instant_gauge, Format.GAUGE, "格"),
     )
     private val media = listOf(
-        Field("hu.av.13", R.string.directory_radio_power, Format.SWITCH),
+        Field("hu.av.13", R.string.directory_audio_enable_flag, Format.AUDIO_ENABLE_FLAG),
         Field("hu.audio.active", R.string.directory_music_active, Format.BOOLEAN),
         scalar("hu.audio.a2dp", Format.BOOLEAN),
         scalar("hu.audio.wired", Format.BOOLEAN),
@@ -107,28 +128,126 @@ internal object SdkProductDirectory {
             scalar("hu.sensor.${Sensor.TYPE_GYROSCOPE}.$axis", Format.REAL, "rad/s"))
     }
     private val database = listOf(Field("database.connection", R.string.directory_database_status, Format.RECEIPT))
-    private val fields = (vehicle + trip + media + volume + connections + display + statistics + power + peripherals + database)
-        .associateBy(Field::id)
+    private val fieldGroups = mapOf(
+        R.string.directory_group_vehicle_services to vehicle,
+        R.string.directory_group_trip_readings to trip,
+        R.string.directory_group_audio_sources to media,
+        R.string.directory_audio_settings to volume,
+        R.string.directory_group_connections to connections,
+        R.string.directory_group_display to display,
+        R.string.directory_group_statistics to statistics,
+        R.string.directory_group_platform_power to power,
+        R.string.directory_group_peripherals to peripherals,
+        R.string.directory_group_database to database,
+    )
+    private val fields = buildMap {
+        for ((group, entries) in fieldGroups) for (field in entries) put(field.id, group to field)
+    }
+    private val routeGroups = mapOf(
+        VEHICLE_MORE to listOf(R.string.directory_group_vehicle_services, R.string.directory_group_vehicle_signals),
+        TRIP_MORE to listOf(R.string.directory_group_trip_readings),
+        DIGITAL_RADIO to listOf(R.string.directory_digital_radio),
+        MEDIA_AUDIO to listOf(R.string.directory_group_audio_sources),
+        AUDIO_SETTINGS to listOf(R.string.directory_audio_settings),
+        AUDIO_MORE to listOf(R.string.directory_digital_radio, R.string.directory_group_audio_sources,
+            R.string.directory_audio_settings),
+        HEAD_UNIT_MORE to listOf(R.string.directory_group_connections, R.string.directory_group_display,
+            R.string.directory_group_statistics, R.string.directory_group_platform_power,
+            R.string.directory_group_peripherals, R.string.directory_group_database),
+    )
 
-    fun displayValue(context: Context, row: Reading): String? = fields[row.id]?.format(context, row)
+    fun groupNames(route: ReviewRoute): List<Int> = routeGroups[route].orEmpty()
 
-    fun sections(context: Context, route: ReviewRoute, rows: Map<String, Reading>): List<Section> {
-        fun section(name: Int, fields: List<Field>): Section = Section(name, fields.mapNotNull { field ->
-            val own = rows[field.id]
-            val fallback = when {
-                field.id.startsWith("vehicle.eco.") && field.id != "vehicle.eco.connection" ->
-                    listOfNotNull(rows["vehicle.eco.connection"], rows[field.id.substringBeforeLast('.')])
-                field.id.startsWith("hu.sensor.") -> listOfNotNull(rows["hu.sensors.state"])
-                field.id == "hu.av.13" -> listOfNotNull(rows["hu.av.state"])
-                else -> AndroidSection.forPrefix(field.id)?.let { section ->
-                    listOfNotNull(rows[section.stateId], rows[section.errorId])
-                }.orEmpty()
+    private val compositeMatchers = mapOf(
+        R.string.directory_group_vehicle_signals to ReadingMatcher(
+            listOf("vehicle.mitsubishi", "vehicle.cpu.connection", "vehicle.cpu.229", "vehicle.air")),
+        R.string.directory_digital_radio to ReadingMatcher(listOf("vehicle.cpu.215.callback.12")),
+    )
+
+
+    fun readingFilter(route: ReviewRoute): ((String) -> Boolean)? {
+        val origin = when (route) {
+            VEHICLE_MORE_DETAIL -> VEHICLE_MORE
+            TRIP_MORE_DETAIL -> TRIP_MORE
+            AUDIO_MORE_DETAIL -> AUDIO_MORE
+            HEAD_UNIT_MORE_DETAIL -> HEAD_UNIT_MORE
+            else -> route
+        }
+        val groups = routeGroups[origin] ?: return null
+        val ids = buildSet {
+            for (group in groups) for (field in fieldGroups[group].orEmpty()) {
+                add(field.id)
+                addAll(field.statusIds)
             }
-            val observed = fallback.firstOrNull { it.state == DataState.DENIED } ?: own
-                ?: fallback.firstOrNull { it.state != DataState.OK && it.state != DataState.CACHED }
-                ?: return@mapNotNull null
-            val label = if (field.name != 0) context.getString(field.name)
-                else own?.label?.takeIf(String::isNotBlank) ?: return@mapNotNull null
+        }
+        val composites = groups.mapNotNull(compositeMatchers::get)
+        return { id -> id in ids || composites.any { it.matches(id) } }
+    }
+
+
+    fun watchesSample(id: String, changedId: String): Boolean? =
+        fields[id]?.second?.let { field -> changedId == field.id || changedId in field.statusIds }
+
+    fun displayValue(context: Context, row: Reading): String? = fields[row.id]?.second?.format(context, row)
+
+    fun audioEnableFlag(context: Context, value: String): String? = when (value) {
+        "true" -> context.getString(R.string.directory_audio_enable_flag_set)
+        "false" -> context.getString(R.string.directory_audio_enable_flag_unset)
+        else -> null
+    }
+
+
+    internal class Projection {
+        private class Cached(val observed: Reading, val sample: DirectorySample)
+        private val formatted = mutableMapOf<String, Cached>()
+
+        fun sections(context: Context, route: ReviewRoute, rows: Map<String, Reading>): List<Section> =
+            groupNames(route).map { name ->
+                Section(name, when (name) {
+                    R.string.directory_group_vehicle_signals -> signals(context, rows).map(DirectorySample::display)
+                    R.string.directory_digital_radio -> listOfNotNull(digital(context, rows)?.display)
+                    else -> fieldGroups.getValue(name).mapNotNull { sample(context, it, rows)?.display }
+                })
+            }
+
+        fun sample(context: Context, route: ReviewRoute, id: String, rows: Map<String, Reading>): DirectorySample? {
+            val names = groupNames(route)
+            fields[id]?.let { (group, field) ->
+                if (group in names) return sample(context, field, rows)
+            }
+            if (id == "digital-radio-current" && R.string.directory_digital_radio in names) return digital(context, rows)
+            return if (R.string.directory_group_vehicle_signals in names) signals(context, rows).firstOrNull { it.display.id == id }
+            else null
+        }
+
+        private fun sample(context: Context, field: Field, rows: Map<String, Reading>): DirectorySample? {
+            val own = rows[field.id]
+            var observed = own
+            for (id in field.statusIds) {
+                val fallback = rows[id] ?: continue
+                if (fallback.state == DataState.DENIED) {
+                    observed = fallback
+                    break
+                }
+                if (observed == null && fallback.state !in readable) observed = fallback
+            }
+            val label = if (field.name == 0) own?.label?.takeIf(String::isNotBlank) else null
+            if (observed == null || (field.name == 0 && label == null)) {
+                formatted.remove(field.id)
+                return null
+            }
+            val last = formatted[field.id]
+            if (last != null && (label == null || last.sample.display.label == label)) {
+                val previous = last.observed
+                if (previous === observed) return last.sample
+
+                if (previous.id == observed.id && previous.state == observed.state &&
+                    previous.expired == observed.expired && previous.value == observed.value && previous.unit == observed.unit) {
+                    val result = last.sample.copy(observedAtMillis = observed.observedAtMillis)
+                    formatted[field.id] = Cached(observed, result)
+                    return result
+                }
+            }
             val displayValue = field.format(context, observed)
             val state = when {
                 observed.expired -> DataState.UNAVAILABLE
@@ -136,40 +255,23 @@ internal object SdkProductDirectory {
                     if (observed.value == null) DataState.UNAVAILABLE else DataState.INVALID
                 else -> observed.state
             }
-            DirectorySample(field.id, label, state, displayValue, observed.observedAtMillis, field.format == Format.RECEIPT)
-        })
-        val digital by lazy {
-            Section(R.string.directory_digital_radio, listOfNotNull(
-                TunerDecoder.latestDabCurrent(rows.values)?.let { dab ->
-
-                    val khz = dab.frequencyKhz?.takeIf { dab.state in readable }
-                    DirectorySample("digital-radio-current", context.getString(R.string.directory_dab_frequency),
-                        dab.state, khz?.let { context.getString(R.string.directory_value_with_unit, it.toString(), "kHz") },
-                        dab.observedAtMillis)
-                }
-            ))
-        }
-        return when (route) {
-            VEHICLE_MORE -> listOf(section(R.string.directory_group_vehicle_services, vehicle), signals(context, rows))
-            TRIP_MORE -> listOf(section(R.string.directory_group_trip_readings, trip))
-            DIGITAL_RADIO -> listOf(digital)
-            MEDIA_AUDIO -> listOf(section(R.string.directory_group_audio_sources, media))
-            AUDIO_SETTINGS -> listOf(section(R.string.directory_audio_settings, volume))
-            AUDIO_MORE -> listOf(digital, section(R.string.directory_group_audio_sources, media),
-                section(R.string.directory_audio_settings, volume))
-            HEAD_UNIT_MORE -> listOf(
-                section(R.string.directory_group_connections, connections),
-                section(R.string.directory_group_display, display),
-                section(R.string.directory_group_statistics, statistics),
-                section(R.string.directory_group_platform_power, power),
-                section(R.string.directory_group_peripherals, peripherals),
-                section(R.string.directory_group_database, database),
-            )
-            else -> emptyList()
+            val result = DirectorySample(field.id, label ?: context.getString(field.name), state, displayValue,
+                observed.observedAtMillis, field.format == Format.RECEIPT)
+            formatted[field.id] = Cached(observed, result)
+            return result
         }
     }
 
-    private fun signals(context: Context, rows: Map<String, Reading>): Section {
+    private fun digital(context: Context, rows: Map<String, Reading>): DirectorySample? {
+        val dab = TunerDecoder.latestDabCurrent(rows.orderedRows(TunerDecoder.dabCurrentReadingIds)) ?: return null
+
+        val khz = dab.frequencyKhz?.takeIf { dab.state in readable }
+        return DirectorySample("digital-radio-current", context.getString(R.string.directory_dab_frequency),
+            dab.state, khz?.let { context.getString(R.string.directory_value_with_unit, it.toString(), "kHz") },
+            dab.observedAtMillis)
+    }
+
+    private fun signals(context: Context, rows: Map<String, Reading>): List<DirectorySample> {
         val cards = liveSignalCards(rows, context)
         fun projected(id: String, title: Int, value: DriveValue?): DirectorySample? {
             val state = value?.state ?: return null
@@ -178,7 +280,7 @@ internal object SdkProductDirectory {
                 value.time ?: 0L)
         }
 
-        val readings = listOfNotNull(
+        return listOfNotNull(
             projected("gear", R.string.directory_car_gear, latestDriveGear(rows)),
             driveGearReport(rows)?.let { report ->
                 DirectorySample("gear-report", context.getString(R.string.drive_live_gear_raw_report),
@@ -193,7 +295,6 @@ internal object SdkProductDirectory {
             projected("climate-fan", R.string.drive_fan, climateFan(rows)),
             projected("climate-link", R.string.directory_climate_link, climateConnection(rows, context)),
         )
-        return Section(R.string.directory_group_vehicle_signals, readings)
     }
 
     private fun Field.format(context: Context, row: Reading): String? {
@@ -206,6 +307,7 @@ internal object SdkProductDirectory {
                 "false" -> context.getString(if (format == Format.SWITCH) R.string.st_live_off else R.string.st_live_no)
                 else -> null
             }
+            Format.AUDIO_ENABLE_FLAG -> audioEnableFlag(context, value)
             Format.TEXT -> value.takeIf { it.isNotBlank() && it.length <= 80 && it.none(Char::isISOControl) }
             Format.COUNT -> value.takeIf {
                 row.unit == unit && it.length in 1..20 && it.all { c -> c in '0'..'9' } && it.toULongOrNull() != null
@@ -234,11 +336,16 @@ internal object SdkProductDirectory {
     private val readable = setOf(DataState.OK, DataState.CACHED)
 }
 
-internal data class DirectorySample(
+
+internal data class DirectoryDisplay(
     val id: String,
     val label: String,
     val state: DataState,
     val value: String?,
-    val observedAtMillis: Long,
     val receipt: Boolean = false,
 )
+
+internal data class DirectorySample(val display: DirectoryDisplay, val observedAtMillis: Long) {
+    constructor(id: String, label: String, state: DataState, value: String?, observedAtMillis: Long, receipt: Boolean = false) :
+        this(DirectoryDisplay(id, label, state, value, receipt), observedAtMillis)
+}

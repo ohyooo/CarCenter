@@ -190,7 +190,7 @@
                             android:layout_gravity="bottom"
                             android:minHeight="64dp"
                             android:text="@string/drive_measure_temperature"
-                            android:tag="MEASURE_BATTERY_VOLTAGE" />
+                            android:tag="MEASURE_BATTERY_TEMPERATURE" />
                     </FrameLayout>
                 </RelativeLayout>
             </LinearLayout>

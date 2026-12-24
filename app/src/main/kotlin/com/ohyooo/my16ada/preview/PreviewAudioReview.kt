@@ -9,12 +9,18 @@ import android.util.AttributeSet
 import android.view.View
 import android.view.ViewStub
 import android.view.WindowManager
-import android.widget.TextView
 import android.widget.FrameLayout
 import com.ohyooo.my16ada.R
 import com.ohyooo.my16ada.databinding.AudioObservationPanelBinding
 import com.ohyooo.my16ada.databinding.ScreenFmRadioBinding
 import com.ohyooo.my16ada.preview.ReviewRoute.*
+import com.ohyooo.my16ada.preview.audio.AudioPageRenderer
+import com.ohyooo.my16ada.preview.audio.AudioPageUi
+import com.ohyooo.my16ada.preview.audio.AudioWidgets
+import com.ohyooo.my16ada.preview.audio.FmControls
+import com.ohyooo.my16ada.preview.audio.RadioReadout
+import com.ohyooo.my16ada.preview.session.SessionRepository
+import com.ohyooo.my16ada.preview.ui.previewMessageDialog
 import com.ohyooo.my16ada.sdk.CatalogCaller
 import com.ohyooo.my16ada.sdk.ContextAudioRead
 import com.ohyooo.my16ada.sdk.DataState
@@ -35,7 +41,7 @@ import java.math.BigDecimal
 
 internal class PreviewAudioReview(
     private val host: PreviewActivity,
-    private val live: PreviewLiveReadings,
+    private val live: SessionRepository,
     private val redraw: () -> Unit,
     private val openTuneDialog: (ReviewRoute) -> Unit,
 ) {
@@ -44,27 +50,34 @@ internal class PreviewAudioReview(
         var vehicleLifetime: Subscription? = null
         var waiting = true
         var station: FmStation? = null
+        var frequency: FmFrequency? = null
         var passivePs: PassivePs? = null
         var psAfter = 0L
     }
     private data class FmStation(val khz: Int, val pi: Int, val registration: Long, val at: Long)
     private data class PassivePs(val name: String, val at: Long)
-    private data class Ambient(val session: Fm, val status: AudioStatus, val elapsed: Long, val wall: Long)
-    private data class Consent(val command: AudioCommand, val source: Ambient, val expires: Long)
-    private class Request(val read: ContextAudioRead, val command: AudioCommand?, val source: Ambient?)
-    private class Widgets(val panel: AudioObservationPanelBinding, val fm: ScreenFmRadioBinding?) {
-        var radio: RadioReadout? = null
-    }
-    private data class RadioReadout(
-        val title: Int,
-        val status: CharSequence,
-        val khz: Int?,
-        val cachedAtMillis: Long? = null,
-        val signalDb: Float? = null,
-        val stationName: String? = null,
-        val textA: String? = null,
-        val textB: String? = null,
+    private data class FmFrequency(val khz: Int, val at: Long, val observedAtMillis: Long)
+    private data class Ambient(
+        val session: Fm, val status: AudioStatus, val elapsed: Long, val wall: Long, val textFocusEpoch: Long?,
     )
+    private data class Consent(val command: AudioCommand, val source: Ambient, val expires: Long)
+    private class Request(
+        val read: ContextAudioRead, val command: AudioCommand?, val source: Ambient?, val focusEpoch: Long,
+    )
+    private data class AcceptedFmUi(
+        val radio: RadioReadout,
+        val controls: FmControls,
+    )
+
+    private class SurfaceInputs(
+        val observation: Ambient, val focused: Boolean, val focusEpoch: Long, val textAfter: Long,
+        val station: FmStation?, val passivePs: PassivePs?, val superseded: Boolean?,
+    ) {
+        fun matches(current: Ambient, focused: Boolean, focusEpoch: Long, textAfter: Long): Boolean =
+            observation === current && this.focused == focused && this.focusEpoch == focusEpoch &&
+                this.textAfter == textAfter && station === current.session.station && passivePs === current.session.passivePs &&
+                superseded == current.status.textReceipt?.superseded
+    }
 
     private val main = Handler(Looper.getMainLooper())
     private var route: ReviewRoute? = null
@@ -75,8 +88,10 @@ internal class PreviewAudioReview(
     private var consent: Consent? = null
     private var textDialog: Dialog? = null
     private var textAfter = 0L
-    private var surfaceObservation: Ambient? = null
-    private var surfaceRadio: RadioReadout? = null
+    private var focusEpoch = 0L
+    private var surface: AcceptedFmUi? = null
+    private var surfaceInputs: SurfaceInputs? = null
+    private var activeFmWidgets: AudioWidgets? = null
     private var textDeadline: Long? = null
     private val textExpiry = Runnable {
         textDeadline = null
@@ -102,8 +117,8 @@ internal class PreviewAudioReview(
 
     fun disconnect() = invalidate(R.string.audio_needs_session)
 
-    fun selectRoute(id: ReviewRoute) {
-        val next = id.takeIf { it in PAGES }
+    fun selectRoute(id: ReviewRoute?) {
+        val next = id?.takeIf { it in PAGES }
         if (route == next) return
         route = next
         invalidate(R.string.audio_refresh_first)
@@ -121,7 +136,7 @@ internal class PreviewAudioReview(
         invalidate(R.string.audio_pending_read)
         try {
 
-            val sdk = My16Ada(host, listOf(VehicleProvider(), HeadUnitProvider.forFm()))
+            val sdk = My16Ada(host, listOf(VehicleProvider.forFmSafetyChecks(), HeadUnitProvider.forFm()))
             val fm = Fm(vehicle, sdk.catalog, SystemClock.elapsedRealtime() + CONNECTION_MILLIS)
             fmSession = fm
             fm.vehicleLifetime = vehicle.observeChanges(CatalogCaller.AUDIO_OBSERVER, false) { rows ->
@@ -144,8 +159,10 @@ internal class PreviewAudioReview(
     private fun onReadings(fm: Fm, rows: List<Reading>) {
         if (fmSession !== fm) return
         val av = rows.lastOrNull { it.id == AV_STATE }?.state
-        val psChanged = owned(fm) && capturePassivePs(fm, rows)
-        if (rows.isEmpty() || !owned(fm)) {
+        val owned = owned(fm)
+        val frequencyChanged = owned && capturePassiveFrequency(fm, rows)
+        val psChanged = owned && capturePassivePs(fm, rows)
+        if (rows.isEmpty() || !owned) {
             invalidate(R.string.audio_state_changed)
         } else if (fm.waiting) {
             if (av == null || av == DataState.WAITING) return
@@ -171,8 +188,9 @@ internal class PreviewAudioReview(
                             row.id.startsWith("hu.av.") && origin.status.invalidatedBy(row) &&
                             (request?.command?.let(::isStep) != true || row.id in SOURCE_GUARDS))
                     })) {
-                invalidate(R.string.audio_state_changed)
-            } else if (!psChanged && rows.none { it.id == "$AV_TEXT.text" }) return
+
+                revokeObservation(fm, R.string.audio_state_changed)
+            } else if (!frequencyChanged && !psChanged && rows.none { it.id == "$AV_TEXT.text" }) return
         }
         surfaceChanged()
     }
@@ -254,7 +272,7 @@ internal class PreviewAudioReview(
         if (command == null && !foreground()) return
         if (command != null && (origin == null || !allowed(command, origin))) return
         if (read != ContextAudioRead.STATUS && (origin == null || !canRead(read, origin))) return
-        val request = Request(read, command, origin)
+        val request = Request(read, command, origin, focusEpoch)
         inFlight = request
         if (command != null) {
             fm.psAfter = SystemClock.elapsedRealtime()
@@ -277,7 +295,8 @@ internal class PreviewAudioReview(
             fm.catalog.readAudio(CatalogCaller.AUDIO_SCREEN, read, reply)
         else fm.catalog.executeAudio(CatalogCaller.AUDIO_COMMAND, command, reply)
         if (!queued) {
-            invalidate(R.string.audio_request_not_sent)
+            inFlight = null
+            revokeObservation(fm, R.string.audio_request_not_sent)
             surfaceChanged()
         }
     }
@@ -292,7 +311,9 @@ internal class PreviewAudioReview(
         val matched = when {
             next == null -> false
             command != null && isStep(command) -> matchedStep(command == AudioCommand.TUNE_UP, prior?.frequencyKHz, next.frequencyKHz)
-            command != null -> sameStation && foreground() && next.confirmedText(command) != null
+
+
+            command != null -> sameStation && request.focusEpoch == focusEpoch && next.confirmedText(command) != null
             request.read == ContextAudioRead.STATUS -> true
             !sameStation -> false
             request.read == ContextAudioRead.PRESETS -> next.canReadPresets
@@ -300,7 +321,13 @@ internal class PreviewAudioReview(
         }
         if (command != null) fm.psAfter = SystemClock.elapsedRealtime()
         if (next != null && matched) {
-            observation = Ambient(fm, next, SystemClock.elapsedRealtime(), System.currentTimeMillis())
+            val now = SystemClock.elapsedRealtime()
+            val wall = System.currentTimeMillis()
+            val textEpoch = request.focusEpoch.takeIf { command != null && !isStep(command) }
+            observation = Ambient(fm, next, now, wall, textEpoch)
+            next.frequencyKHz?.takeIf { TunerDecoder.displayableFrequency(0, it) }?.let {
+                fm.frequency = FmFrequency(it, now, wall)
+            }
             cacheType = request.read.takeUnless { it == ContextAudioRead.STATUS }
             stateLabel = when {
                 command != null && isStep(command) -> R.string.audio_tune_feedback
@@ -310,8 +337,10 @@ internal class PreviewAudioReview(
             }
             if (cacheType != null) showDetails()
         } else {
-            invalidate(if (result.state == DataState.OK && (command != null || request.read != ContextAudioRead.STATUS))
-                R.string.audio_waiting_confirmation else resultLabel(result.state))
+            val label = if (result.state == DataState.OK && (command != null || request.read != ContextAudioRead.STATUS))
+                R.string.audio_waiting_confirmation else resultLabel(result.state)
+            if (result.state == DataState.DENIED || result.state == DataState.UNSUPPORTED) invalidate(label)
+            else revokeObservation(fm, label)
             detail = result.detail.takeIf { it.isNotBlank() }
         }
     }
@@ -330,18 +359,7 @@ internal class PreviewAudioReview(
         val fm = fmSession
         fmSession = null
         main.removeCallbacks(connectionTimeout)
-        main.removeCallbacks(textExpiry)
-        textDeadline = null
-        surfaceObservation = null
-        surfaceRadio = null
-        observation = null
-        inFlight = null
-        consent = null
-        detail = null
-        cacheType = null
-        stateLabel = label
-        textDialog?.dismiss()
-        localDialog?.dismiss()
+        clearObservation(label)
         if (fm != null) {
             try {
                 try {
@@ -355,12 +373,37 @@ internal class PreviewAudioReview(
         }
     }
 
-    private fun foreground(): Boolean = resumed && !host.isFinishing && host.hasWindowFocus()
-    private fun owned(fm: Fm): Boolean = fmSession === fm && route == FM_RADIO && resumed &&
-        !host.isFinishing && live.diagnosticCatalog === fm.vehicle
+    private fun revokeObservation(fm: Fm, label: Int) {
+        val pending = inFlight != null
+        fm.passivePs = null
+        fm.psAfter = SystemClock.elapsedRealtime()
+        clearObservation(label)
+        if (pending) fm.catalog.cancelAudio(CatalogCaller.AUDIO_SCREEN)
+    }
 
-    private fun block(): Int? = when {
-        live.diagnosticCatalog == null -> R.string.audio_needs_session
+    private fun clearObservation(label: Int) {
+        main.removeCallbacks(textExpiry)
+        textDeadline = null
+        surface = null
+        surfaceInputs = null
+        clearPaintedText()
+        activeFmWidgets = null
+        observation = null
+        inFlight = null
+        consent = null
+        detail = null
+        cacheType = null
+        stateLabel = label
+        textDialog?.dismiss()
+        localDialog?.dismiss()
+    }
+
+    private fun foreground(): Boolean = resumed && !host.isFinishing && host.hasWindowFocus()
+    private fun owned(fm: Fm, catalog: InterfaceCatalog? = live.diagnosticCatalog): Boolean =
+        fmSession === fm && route == FM_RADIO && resumed && !host.isFinishing && catalog === fm.vehicle
+
+    private fun block(catalog: InterfaceCatalog? = live.diagnosticCatalog): Int? = when {
+        catalog == null -> R.string.audio_needs_session
         !FirmwareCompatibility.vendorSupported -> R.string.audio_device_unsupported
         route != FM_RADIO -> R.string.audio_published_only
         else -> null
@@ -383,6 +426,28 @@ internal class PreviewAudioReview(
 
     private fun canRead(read: ContextAudioRead, source: Ambient): Boolean =
         route == FM_RADIO && block() == null && inFlight == null && isCurrent(source) && readAvailable(read, source)
+
+
+    private fun capturePassiveFrequency(fm: Fm, rows: List<Reading>): Boolean {
+        val previous = fm.frequency
+        val report = rows.lastOrNull { it.id == AV_RADIO }
+        val band = rows.lastOrNull { it.id == "$AV_RADIO.1" }
+        val carrier = rows.lastOrNull { it.id == "$AV_RADIO.2" }
+        val receipt = carrier?.callbackReceipt
+        val frequency = carrier?.value?.toIntOrNull()
+        if (carrier != null && frequency != null && receipt != null &&
+            carrier.state == DataState.OK && carrier.unit == "kHz" && carrier.hasCallbackProof() &&
+            receipt.receivedAtElapsedMillis >= (previous?.at ?: 0L) &&
+            rows.sameFrame("$AV_RADIO.0", carrier) == TunerDecoder.RadioStatus.NORMAL.code.toString() &&
+            rows.sameFrame("$AV_RADIO.1", carrier) == "0" && TunerDecoder.displayableFrequency(0, frequency)
+        ) {
+            fm.frequency = FmFrequency(frequency, receipt.receivedAtElapsedMillis, carrier.observedAtMillis)
+        } else if (report?.let { !it.audioReadable() } == true ||
+            band?.let { it.state == DataState.OK && it.value != "0" } == true ||
+            carrier?.let { !it.audioReadable() } == true
+        ) fm.frequency = null
+        return previous != fm.frequency
+    }
 
     private fun capturePassivePs(fm: Fm, rows: List<Reading>): Boolean {
         val old = fm.passivePs
@@ -439,20 +504,34 @@ internal class PreviewAudioReview(
     }
 
     private fun surfaceChanged() {
-        updateSurface()
+        updateSurface(force = true)
         redraw()
     }
 
 
-    fun updateSurface() {
+    @IgnorableReturnValue
+    fun updateSurface(force: Boolean = false): Boolean {
+        if (route != FM_RADIO) return false
+        val previousLease = fmSession
+        val previous = surface
         if (fmSession?.let { live.diagnosticCatalog !== it.vehicle } == true)
             invalidate(R.string.audio_needs_session)
-        val current = observation?.takeIf(::isCurrent)
-        surfaceObservation = current
-        val now = SystemClock.elapsedRealtime()
-        val focused = foreground()
-        val active = current?.takeIf { focused && it.elapsed > textAfter && now - it.elapsed in 0L until TEXT_MILLIS }
-        val ps = if (focused && current != null && current.status.permitsText(AudioCommand.REQUEST_STATION_NAME)) {
+        val before = observation
+        if (before != null && !isCurrent(before)) revokeObservation(before.session, R.string.audio_state_changed)
+        val current = observation
+        val now = if (current != null) SystemClock.elapsedRealtime() else 0L
+        val focused = current != null && foreground()
+
+
+        if (!force && current != null && previous != null &&
+            surfaceInputs?.matches(current, focused, focusEpoch, textAfter) == true &&
+            textDeadline?.let { now >= it } != true) return previousLease !== fmSession
+        surfaceInputs = current?.let {
+            SurfaceInputs(it, focused, focusEpoch, textAfter, it.session.station, it.session.passivePs,
+                it.status.textReceipt?.superseded)
+        }
+        val active = current?.takeIf { focused && it.textFocusEpoch == focusEpoch && now - it.elapsed in 0L until TEXT_MILLIS }
+        val ps = if (focused && current.status.permitsText(AudioCommand.REQUEST_STATION_NAME)) {
             val station = current.session.station
             current.session.passivePs?.takeIf {
                 station != null && station.khz == current.status.frequencyKHz && station.pi == current.status.radio?.rds?.piCode &&
@@ -462,64 +541,87 @@ internal class PreviewAudioReview(
         val activeName = active?.status?.confirmedText(AudioCommand.REQUEST_STATION_NAME)
         val textA = active?.status?.confirmedText(AudioCommand.REQUEST_RADIO_TEXT_A)
         val textB = active?.status?.confirmedText(AudioCommand.REQUEST_RADIO_TEXT_B)
-        val deadline = listOfNotNull(
-            active?.elapsed?.plus(TEXT_MILLIS).takeIf { activeName != null || textA != null || textB != null },
-            ps?.at?.plus(TEXT_MILLIS).takeIf { activeName == null }
-        ).minOrNull()
+        val activeUntil = if (active != null && (activeName != null || textA != null || textB != null))
+            active.elapsed + TEXT_MILLIS else Long.MAX_VALUE
+        val passiveUntil = if (activeName == null && ps != null) ps.at + TEXT_MILLIS else Long.MAX_VALUE
+        val deadline = minOf(activeUntil, passiveUntil).takeUnless { it == Long.MAX_VALUE }
         if (textDeadline != deadline) {
             main.removeCallbacks(textExpiry)
             textDeadline = deadline
             if (deadline != null) main.postDelayed(textExpiry, (deadline - now).coerceAtLeast(1L))
         }
-        surfaceRadio = current?.status?.let {
-            RadioReadout(R.string.trip_fm_frequency,
-                host.getText(if (it.frequencyKHz != null) R.string.audio_ready else R.string.audio_no_current_source),
-                it.frequencyKHz, signalDb = it.tuner?.mainDb?.takeIf(Float::isFinite),
-                stationName = activeName ?: ps?.name, textA = textA, textB = textB)
+        val stationName = activeName ?: ps?.name
+        surface = current?.let { accepted ->
+            val radio = with(accepted.status) {
+                RadioReadout(R.string.trip_fm_frequency,
+                    if (frequencyKHz != null) R.string.audio_ready else R.string.audio_no_current_source,
+                    frequencyKHz, signalDb = tuner?.mainDb?.takeIf(Float::isFinite),
+                    stationName = stationName, textA = textA, textB = textB)
+            }
+            AcceptedFmUi(radio, FmControls(
+                commandAvailable(AudioCommand.TUNE_UP, accepted),
+                commandAvailable(AudioCommand.TUNE_DOWN, accepted),
+                readAvailable(ContextAudioRead.PRESETS, accepted),
+                readAvailable(ContextAudioRead.STATIONS, accepted),
+                commandAvailable(AudioCommand.REQUEST_STATION_NAME, accepted),
+                commandAvailable(AudioCommand.REQUEST_RADIO_TEXT_A, accepted),
+                commandAvailable(AudioCommand.REQUEST_RADIO_TEXT_B, accepted),
+            ))
         }
+        return previousLease !== fmSession || previous != surface
     }
 
-    fun render(root: View, page: ReviewRoute, rows: Map<String, Reading>) {
-        if (page !in PAGES) return
-        val widgets = root.getTag(R.id.audio_review_binding) as? Widgets ?: bind(root, page).also {
-            root.setTag(R.id.audio_review_binding, it)
-        }
-        val blocked = block()
-        val current = surfaceObservation?.takeIf { blocked == null && resumed && inFlight == null }
-        widgets.panel.audioRefresh.audioEnabled(resumed && blocked == null && inFlight == null && fmSession?.waiting != true)
-        widgets.panel.audioDetails.audioEnabled(current != null)
-        val label = host.getText(blocked ?: stateLabel)
-        widgets.panel.audioState.audioText(if (blocked == null && detail != null) "$label\n$detail" else label)
-        val fm = widgets.fm ?: return
-        val canStepUp = current?.let { commandAvailable(AudioCommand.TUNE_UP, it) } == true
-        val canStepDown = current?.let { commandAvailable(AudioCommand.TUNE_DOWN, it) } == true
-        fm.fmUp.audioEnabled(canStepUp)
-        fm.fmDown.audioEnabled(canStepDown)
-        fm.audioReadPresets.audioEnabled(current?.let { readAvailable(ContextAudioRead.PRESETS, it) } == true)
-        fm.audioReadStations.audioEnabled(current?.let { readAvailable(ContextAudioRead.STATIONS, it) } == true)
-        val focused = foreground()
-        fm.audioReadPs.audioEnabled(focused && current?.let { commandAvailable(AudioCommand.REQUEST_STATION_NAME, it) } == true)
-        fm.audioReadTextA.audioEnabled(focused && current?.let { commandAvailable(AudioCommand.REQUEST_RADIO_TEXT_A, it) } == true)
-        fm.audioReadTextB.audioEnabled(focused && current?.let { commandAvailable(AudioCommand.REQUEST_RADIO_TEXT_B, it) } == true)
-        fm.fmWriteReason.audioVisible(true)
-        fm.fmWriteReason.audioText(host.getText(
-            if (canStepUp || canStepDown) R.string.audio_parking_confirm else blocked ?: R.string.audio_read_only))
+    private fun pageUi(page: ReviewRoute, published: FmPublishedUi?): AudioPageUi {
+        val catalog = live.diagnosticCatalog
+        val blocked = block(catalog)
+        val idle = resumed && blocked == null && inFlight == null
+        val session = fmSession
+        val lease = session?.takeIf { owned(it, catalog) }
+        val current = if (idle && lease != null) surface else null
+        val controls = current?.controls
+        val focused = page == FM_RADIO && foreground()
+        val ordinary = published ?: FmPublishedUi.Empty
 
-
-        val radio = surfaceRadio?.takeIf { current != null }?.let { display ->
+        val radio = if (page != FM_RADIO) null else current?.radio?.let { display ->
             val expiry = textDeadline
 
             if (expiry != null && (!focused || SystemClock.elapsedRealtime() >= expiry))
                 display.copy(stationName = null, textA = null, textB = null)
             else display
-        } ?: passiveRadioReadout(rows)
-        if (widgets.radio != radio) {
-            widgets.radio = radio
-            renderRadio(fm, radio)
+        } ?: ordinary.takeIf { it.khz != null }?.let {
+            RadioReadout(it.title, it.status, it.khz, it.cachedAtMillis)
+        } ?: lease?.frequency?.let {
+
+            RadioReadout(ordinary.title,
+                if (ordinary.status != R.string.trip_no_read) ordinary.status
+                else if (ordinary.title == R.string.trip_fm_frequency) R.string.trip_live_cached
+                else R.string.trip_await_source,
+                it.khz, cachedAtMillis = it.observedAtMillis)
+        } ?: ordinary.let {
+            RadioReadout(it.title, it.status, it.khz, it.cachedAtMillis)
         }
+        val reason = if (controls?.stepUp == true || controls?.stepDown == true) R.string.audio_parking_confirm
+            else blocked ?: R.string.audio_read_only
+        return AudioPageUi(blocked ?: stateLabel, if (blocked == null) detail else null, idle && session?.waiting != true,
+            controls, focused && controls != null, reason, radio)
     }
 
-    private fun bind(root: View, page: ReviewRoute): Widgets {
+    fun render(root: View, page: ReviewRoute, published: FmPublishedUi?) {
+        if (page !in PAGES) return
+        val widgets = root.getTag(R.id.audio_review_binding) as? AudioWidgets ?: bind(root, page).also {
+            root.setTag(R.id.audio_review_binding, it)
+        }
+        if (widgets.fm != null) activeFmWidgets = widgets
+        renderer.render(widgets, pageUi(page, published))
+    }
+
+    private val renderer = AudioPageRenderer(host)
+
+    private fun clearPaintedText() {
+        activeFmWidgets?.let(renderer::clearPaintedText)
+    }
+
+    private fun bind(root: View, page: ReviewRoute): AudioWidgets {
         val fm = if (page == FM_RADIO) ScreenFmRadioBinding.bind(root) else null
         val panel = if (fm != null) fm.fmAudioPanel else {
             val stub: ViewStub = requireNotNull(root.findViewById(R.id.directory_audio_panel))
@@ -528,16 +630,14 @@ internal class PreviewAudioReview(
         if (fm == null) {
             panel.audioRefresh.setText(R.string.audio_refresh_unavailable)
         } else {
-            fm.fmUnit.audioText(host.getText(R.string.trip_mhz))
-            fm.fmStation.audioText(host.getText(R.string.trip_dash))
-            fm.fmProgram.audioText(host.getText(R.string.trip_dash))
-            fm.fmProgramExtra.audioVisible(false)
-            fm.fmExpand.audioVisible(false)
+            renderer.initialize(fm)
             fm.root.audioWindowFocus = { focused ->
                 if (route == FM_RADIO) {
                     if (!focused) {
+                        focusEpoch++
                         textAfter = SystemClock.elapsedRealtime()
                         fmSession?.let { it.psAfter = textAfter; it.passivePs = null }
+                        clearPaintedText()
                     }
                     surfaceChanged()
                 }
@@ -552,68 +652,7 @@ internal class PreviewAudioReview(
             fm.audioReadTextA.setOnClickListener { confirmTextRead(AudioCommand.REQUEST_RADIO_TEXT_A) }
             fm.audioReadTextB.setOnClickListener { confirmTextRead(AudioCommand.REQUEST_RADIO_TEXT_B) }
         }
-        return Widgets(panel, fm)
-    }
-
-    private fun renderRadio(fm: ScreenFmRadioBinding, radio: RadioReadout) {
-        val mhz = radio.khz?.let { frequencyNumber(AudioSource.FM, it) }
-        val time = radio.cachedAtMillis
-        val current = mhz != null && time == null
-        fm.fmSourceTitle.audioText(host.getText(radio.title))
-        fm.fmFrequency.audioText(if (current) requireNotNull(mhz) else host.getText(R.string.trip_dash))
-        fm.fmUnit.audioVisible(current)
-        fm.fmCached.audioVisible(time != null)
-        if (time != null) fm.fmCached.audioText(host.getString(R.string.trip_live_fm_cache, mhz, host.tripReadAt(time)))
-        fm.fmStatus.audioText(radio.status)
-        fm.fmSignal.audioText(radio.signalDb?.let {
-            host.getString(R.string.audio_db_signal, it.toString())
-        } ?: host.getText(R.string.trip_dash))
-        fm.fmStation.audioText(radio.stationName ?: host.getText(R.string.trip_dash))
-        fm.fmProgram.audioText(radio.textA?.let { host.getString(R.string.audio_program_text_a, it) }
-            ?: host.getText(R.string.trip_dash))
-        fm.fmProgramExtra.audioVisible(radio.textB != null)
-        fm.fmProgramExtra.audioText(radio.textB?.let { host.getString(R.string.audio_program_text_b, it) }
-            ?: host.getText(R.string.trip_dash))
-    }
-
-    private fun passiveRadioReadout(rows: Map<String, Reading>): RadioReadout {
-        val endpoint = rows[AV_STATE]
-        val selected = rows[AV_SOURCE]
-        val report = rows[AV_RADIO]
-        val frequency = rows["$AV_RADIO.2"]
-        val receipt = frequency?.callbackReceipt
-        fun fromFrame(suffix: String): Int? {
-            val origin = frequency ?: return null
-            return rows["$AV_RADIO.$suffix"]?.takeIf {
-                receipt != null && receipt.hasPayload && it.callbackReceipt === receipt &&
-                    it.state == origin.state && it.source == origin.source && it.source.isNotBlank()
-            }?.value?.toIntOrNull()
-        }
-        val retired = report != null && !report.audioReadable() && report.observedAtMillis >= (frequency?.observedAtMillis ?: 0L)
-        val blocked = endpoint?.takeUnless(Reading::audioReadable) ?: selected?.takeUnless(Reading::audioReadable)
-        val khz = frequency?.takeIf {
-            blocked == null && !retired && it.audioReadable() && it.observedAtMillis > 0L && it.unit == "kHz" &&
-                fromFrame("1") == 0 && fromFrame("0") == TunerDecoder.RadioStatus.NORMAL.code
-        }?.value?.toIntOrNull()?.takeIf { it > 0 && TunerDecoder.displayableFrequency(0, it) }
-
-        val source = selected?.takeIf { blocked == null && it.state == DataState.OK }?.value?.toIntOrNull()
-        val otherRadio = source == 1 || source == 11 || source == 14
-        val current = khz != null && source == 0 && frequency.state == DataState.OK && frequency.hasCallbackProof()
-        val cached = khz != null && !current && !otherRadio
-        val title = when {
-            otherRadio -> R.string.trip_live_other_source
-            source == 0 && blocked == null -> R.string.trip_fm_frequency
-            else -> R.string.trip_await_source
-        }
-        val status = when {
-            blocked != null -> host.tripReadingStatus(blocked, false)
-            current -> host.getText(R.string.trip_live_fm_report)
-            cached -> host.getText(R.string.trip_live_cached)
-            otherRadio -> host.getText(R.string.trip_live_other_source)
-            else -> host.tripReadingStatus(if (retired) report else frequency, false)
-        }
-        return RadioReadout(title, status, khz.takeIf { current || cached },
-            frequency?.observedAtMillis.takeIf { cached })
+        return AudioWidgets(panel, fm)
     }
 
     private companion object {
@@ -679,17 +718,6 @@ internal fun matchedStep(up: Boolean, old: Int?, new: Int?): Boolean =
     old != null && old > 0 && new != null && new > 0 && (if (up) new > old else new < old)
 
 internal val ANALOGUE = setOf(AudioSource.FM, AudioSource.AM, AudioSource.LW)
-
-private fun TextView.audioText(value: CharSequence) { if (text != value) text = value }
-
-private fun View.audioEnabled(value: Boolean) { if (isEnabled != value) isEnabled = value }
-
-private fun View.audioVisible(value: Boolean) {
-    val next = if (value) View.VISIBLE else View.GONE
-    if (visibility != next) visibility = next
-}
-
-private fun Reading.audioReadable(): Boolean = state == DataState.OK || state == DataState.CACHED
 
 internal fun frequencyNumber(source: AudioSource?, khz: Int): String =
     if (source == AudioSource.FM) BigDecimal.valueOf(khz.toLong(), 3).stripTrailingZeros().toPlainString() else khz.toString()

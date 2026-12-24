@@ -7,7 +7,6 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.util.Log
 import com.ohyooo.my16ada.R
 import java.util.concurrent.Executors
@@ -32,98 +31,101 @@ internal fun remainingBackgroundRetentionMillis(
 
 internal class PreviewSettings(
     context: Context,
-    private val changed: (saveFailed: Boolean) -> Unit,
-    private val finish: () -> Unit,
+    changed: (saveFailed: Boolean) -> Unit,
 ) {
-    private val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-    private val main = Handler(Looper.getMainLooper())
-    private val writes = Executors.newSingleThreadExecutor()
-    private val expiry = Runnable { scheduleBackgroundExit() }
-    private var closed = false
-    private var enteredBackgroundAt: Long? = null
-    var saving = false
-        private set
-    var bootEnabled = prefs.getBoolean(BOOT, false)
-        private set
-    var rootAllowed = prefs.getBoolean(ROOT, false)
-        private set
-    var estimatedGearEnabled = prefs.getBoolean(ESTIMATED_GEAR, true)
-        private set
-    var retention = BackgroundRetention.entries.firstOrNull { it.name == prefs.getString(RETENTION, null) }
-        private set
+    private val store = preferences(context)
+    init { store.listeners.add(changed) }
 
-    fun setBoot(value: Boolean) = write(
-        change = { putBoolean(BOOT, value) }, restore = { putBoolean(BOOT, bootEnabled) },
-        onSaved = { bootEnabled = value },
+    val snapshot: PreferenceState get() = store.state
+    val saving: Boolean get() = snapshot.pending != null
+    val bootEnabled: Boolean get() = snapshot.confirmed.bootEnabled
+    val rootAllowed: Boolean get() = snapshot.confirmed.rootAllowed
+    val estimatedGearEnabled: Boolean get() = snapshot.confirmed.estimatedGearEnabled
+    val retention: BackgroundRetention? get() = snapshot.confirmed.retention
+
+
+    val rootAllowedForNewSession: Boolean get() = snapshot.rootAllowedForNewSession
+    fun reloadIdle() = store.reloadIdle()
+
+    fun setBoot(value: Boolean) = write(snapshot.confirmed.copy(bootEnabled = value))
+    fun setRootPreference(value: Boolean) = write(snapshot.confirmed.copy(rootAllowed = value))
+    fun setEstimatedGear(value: Boolean) = write(snapshot.confirmed.copy(estimatedGearEnabled = value))
+    fun setRetention(value: BackgroundRetention) = write(snapshot.confirmed.copy(retention = value))
+
+    private fun write(next: Values) {
+        store.write(next)
+    }
+
+    data class Values(
+        val bootEnabled: Boolean,
+        val rootAllowed: Boolean,
+        val estimatedGearEnabled: Boolean,
+        val retention: BackgroundRetention?,
     )
 
-    fun setRootPreference(value: Boolean) = write(
-        change = { putBoolean(ROOT, value) }, restore = { putBoolean(ROOT, rootAllowed) },
-        onSaved = { rootAllowed = value },
-    )
+    data class PreferenceState(val confirmed: Values, val pending: Values? = null) {
+        val rootAllowedForNewSession: Boolean get() = confirmed.rootAllowed && pending?.rootAllowed != false
+    }
 
-    fun setEstimatedGear(value: Boolean) = write(
-        change = { putBoolean(ESTIMATED_GEAR, value) }, restore = { putBoolean(ESTIMATED_GEAR, estimatedGearEnabled) },
-        onSaved = { estimatedGearEnabled = value },
-    )
 
-    fun setRetention(value: BackgroundRetention) = write(
-        change = { putString(RETENTION, value.name) },
-        restore = { if (retention == null) remove(RETENTION) else putString(RETENTION, retention?.name) },
-        onSaved = { retention = value },
-    )
+    private class PreferenceStore(private val prefs: SharedPreferences) {
+        private val main = Handler(Looper.getMainLooper())
+        private val writer = Executors.newSingleThreadExecutor()
+        val listeners = linkedSetOf<(Boolean) -> Unit>()
+        var state = PreferenceState(read())
+            private set
 
-    @SuppressLint("ApplySharedPref")
-    private fun write(change: SharedPreferences.Editor.() -> Unit, restore: SharedPreferences.Editor.() -> Unit,
-        onSaved: () -> Unit) {
-        if (saving || closed) return
-        saving = true
-        changed(false)
-        writes.execute {
-            val saved = try { prefs.edit().apply(change).commit() } catch (e: RuntimeException) {
-                Log.w(TAG, "Settings save rejected", e)
-                false
-            }
-            if (!saved) {
+        private fun read(): Values {
+            val retention = prefs.getString(RETENTION, null)
+            return Values(
+                prefs.getBoolean(BOOT, false),
+                prefs.getBoolean(ROOT, false),
+                prefs.getBoolean(ESTIMATED_GEAR, true),
+                BackgroundRetention.entries.firstOrNull { it.name == retention },
+            )
+        }
 
-                try { prefs.edit().apply(restore).apply() }
-                catch (e: RuntimeException) { Log.w(TAG, "Settings restore rejected", e) }
-            }
-            main.post {
-                if (closed) return@post
-                if (saved) onSaved()
-                saving = false
-                changed(!saved)
-                scheduleBackgroundExit()
+        fun reloadIdle() {
+            if (state.pending == null) state = PreferenceState(read())
+        }
+
+        @SuppressLint("ApplySharedPref")
+        fun write(next: Values) {
+            val current = state
+            val previous = current.confirmed
+            if (current.pending != null || next == previous) return
+            state = current.copy(pending = next)
+            notifyListeners(false)
+            writer.execute {
+                val saved = try { delta(previous, next).commit() } catch (e: RuntimeException) {
+                    Log.w(TAG, "Settings save rejected", e)
+                    false
+                }
+                if (!saved) {
+
+                    try { delta(next, previous).apply() }
+                    catch (e: RuntimeException) { Log.w(TAG, "Settings restore rejected", e) }
+                }
+                main.post {
+                    state = PreferenceState(if (saved) next else previous)
+                    notifyListeners(!saved)
+                }
             }
         }
-    }
 
-    fun onForeground() {
-        enteredBackgroundAt = null
-        main.removeCallbacks(expiry)
-    }
+        private fun delta(previous: Values, next: Values): SharedPreferences.Editor = prefs.edit().apply {
+            if (previous.bootEnabled != next.bootEnabled) putBoolean(BOOT, next.bootEnabled)
+            if (previous.rootAllowed != next.rootAllowed) putBoolean(ROOT, next.rootAllowed)
+            if (previous.estimatedGearEnabled != next.estimatedGearEnabled)
+                putBoolean(ESTIMATED_GEAR, next.estimatedGearEnabled)
+            if (previous.retention != next.retention) {
+                if (next.retention == null) remove(RETENTION) else putString(RETENTION, next.retention.name)
+            }
+        }
 
-    fun onBackground() {
-        enteredBackgroundAt = SystemClock.elapsedRealtime()
-        scheduleBackgroundExit()
-    }
-
-    fun backgroundExpired(): Boolean =
-        !saving && remainingBackgroundRetentionMillis(retention, enteredBackgroundAt, SystemClock.elapsedRealtime()) == 0L
-
-    private fun scheduleBackgroundExit() {
-        main.removeCallbacks(expiry)
-        if (saving || closed) return
-        val remaining = remainingBackgroundRetentionMillis(retention, enteredBackgroundAt, SystemClock.elapsedRealtime())
-            ?: return
-        if (remaining == 0L) finish() else main.postDelayed(expiry, remaining)
-    }
-
-    fun close() {
-        closed = true
-        main.removeCallbacks(expiry)
-        writes.shutdown()
+        private fun notifyListeners(failed: Boolean) {
+            listeners.toList().forEach { it(failed) }
+        }
     }
 
     companion object {
@@ -134,8 +136,15 @@ internal class PreviewSettings(
         private const val RETENTION = "background_retention"
         private const val TAG = "CarCenterSettings"
 
+        private var shared: PreferenceStore? = null
+
+        private fun preferences(context: Context): PreferenceStore =
+            shared?.also(PreferenceStore::reloadIdle)
+                ?: PreferenceStore(context.getSharedPreferences(FILE, Context.MODE_PRIVATE)).also { shared = it }
+
         fun launchAtBoot(context: Context): Boolean =
-            context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(BOOT, false)
+            shared?.state?.takeIf { it.pending != null }?.confirmed?.bootEnabled
+                ?: context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(BOOT, false)
     }
 }
 

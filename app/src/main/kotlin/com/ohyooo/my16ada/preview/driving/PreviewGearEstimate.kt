@@ -1,13 +1,34 @@
-package com.ohyooo.my16ada.preview
+package com.ohyooo.my16ada.preview.driving
 
 import com.ohyooo.my16ada.R.string as Copy
+import com.ohyooo.my16ada.preview.DriveValue
+import com.ohyooo.my16ada.preview.driveLatest
+import com.ohyooo.my16ada.preview.driveValue
+import com.ohyooo.my16ada.preview.session.ReadingUi
 import com.ohyooo.my16ada.sdk.DataState
 import com.ohyooo.my16ada.sdk.Reading
 import kotlin.math.abs
 
-private const val MOTION_FRAME = "vehicle.cpu.229.callback.6"
+internal const val MOTION_FRAME = "vehicle.cpu.229.callback.6"
 private const val SHIFT_FRAME = "vehicle.mitsubishi.3.callback.1"
-private const val FRESH_MS = 1_000L
+internal const val DRIVE_MOTION_FRESH_MS = 1_000L
+
+private val gearInputs = setOf(
+    "$MOTION_FRAME.C_VSP", "$MOTION_FRAME.C_NE", MOTION_FRAME, "$MOTION_FRAME.bcanCommonData",
+    "$MOTION_FRAME.bcanCommonData.BcanId", "$MOTION_FRAME.bcanCommonData.ReceiveState", "vehicle.cpu.229.subscription",
+    "vehicle.cpu.connection", "vehicle.eco.1.instantGaugeLevel", "vehicle.eco.connection", "vehicle.mitsubishi.12.3",
+    "$SHIFT_FRAME.status", SHIFT_FRAME, "vehicle.mitsubishi.3.subscription", "vehicle.mitsubishi.connection",
+)
+
+internal fun gearInputsChanged(previous: ReadingUi, next: ReadingUi): Boolean {
+    if (previous === next) return false
+    if (previous.epoch != next.epoch || previous.rows.isEmpty() != next.rows.isEmpty()) return true
+    if (previous.rows === next.rows) return false
+    val ids = next.delta?.takeIf { it.fromRevision == previous.revision }?.ids
+
+    if (ids == null) return gearInputs.any { previous.rows[it] !== next.rows[it] }
+    return if (ids.size < gearInputs.size) ids.any(gearInputs::contains) else gearInputs.any(ids::contains)
+}
 
 internal data class GearDebug(
     val enabled: Boolean,
@@ -33,7 +54,7 @@ internal class PreviewGearEstimate {
             .let { if (it.unit == "格" || it.text == null) it else DriveValue(DataState.UNAVAILABLE) }
         val speedReceipt = speed.live?.callbackReceipt
         val rpmReceipt = rpm.live?.callbackReceipt
-        val expires = listOfNotNull(speedReceipt, rpmReceipt).minOfOrNull { it.receivedAtElapsedMillis + FRESH_MS }
+        val expires = listOfNotNull(speedReceipt, rpmReceipt).minOfOrNull { it.receivedAtElapsedMillis + DRIVE_MOTION_FRESH_MS }
         val debug = GearDebug(enabled, speed.value, rpm.value, fuel, Copy.drive_gear_debug_waiting, redrawAt = expires)
         val type = rows.driveLatest("vehicle.mitsubishi.12.3", "vehicle.mitsubishi.connection")
         val shift = rows.driveLatest("$SHIFT_FRAME.status", SHIFT_FRAME, "vehicle.mitsubishi.3.subscription",
@@ -49,8 +70,8 @@ internal class PreviewGearEstimate {
                 Copy.drive_gear_debug_mt_only
             speedReceipt == null || speedReceipt !== rpmReceipt || kmh == null || engine == null ->
                 Copy.drive_gear_debug_waiting
-            shift?.value != "其他 (3)" || !shift.hasCallbackProof() ||
-                shift.state != DataState.OK && shift.state != DataState.CACHED -> Copy.drive_gear_debug_shift_unknown
+            shift?.value != "其他 (3)" || shift.state != DataState.OK || !shift.hasCallbackProof() ->
+                Copy.drive_gear_debug_shift_unknown
             kmh < 5 || engine < 750 -> Copy.drive_gear_debug_low_speed
             else -> null
         }
@@ -69,7 +90,7 @@ internal class PreviewGearEstimate {
         val received = checkNotNull(speedReceipt).receivedAtElapsedMillis
         val last = candidate
         val match = when {
-            last == null || last.gear != gear || received - last.lastAt !in 0L until FRESH_MS ||
+            last == null || last.gear != gear || received - last.lastAt !in 0L until DRIVE_MOTION_FRESH_MS ||
                 abs(ratio / last.firstRatio - 1.0) > 0.05 -> Candidate(gear, ratio, received, received, 1)
             received == last.lastAt -> last
             else -> last.copy(lastAt = received, count = minOf(last.count + 1, 3))
@@ -88,6 +109,9 @@ internal class PreviewGearEstimate {
     }
 }
 
+internal fun confirmedDriveSpeed(rows: Map<String, Reading>, now: Long): Reading? =
+    motionReading(rows, "C_VSP", "km/h", 0..254, now).live
+
 private data class MotionReading(val value: DriveValue, val live: Reading? = null)
 
 private fun motionReading(rows: Map<String, Reading>, field: String, unit: String, range: IntRange, now: Long): MotionReading {
@@ -104,7 +128,7 @@ private fun motionReading(rows: Map<String, Reading>, field: String, unit: Strin
     if (receipt == null || !reading.hasCallbackProof() || frame?.value != "318263376" || state?.value != "3" ||
         frame.callbackReceipt !== receipt || state.callbackReceipt !== receipt || frame.state != reading.state ||
         state.state != reading.state) return MotionReading(DriveValue(DataState.INVALID))
-    val fresh = reading.state == DataState.OK && now - receipt.receivedAtElapsedMillis in 0L until FRESH_MS
+    val fresh = reading.state == DataState.OK && now - receipt.receivedAtElapsedMillis in 0L until DRIVE_MOTION_FRESH_MS
     return MotionReading(value.copy(state = if (fresh) DataState.OK else DataState.CACHED, unit = unit),
         reading.takeIf { fresh })
 }

@@ -27,6 +27,7 @@
     <style name="TripActionRow">
         <item name="android:background">@drawable/preview_interactive</item>
         <item name="android:gravity">center_vertical</item>
+        <item name="android:baselineAligned">false</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
         <item name="android:focusable">true</item>

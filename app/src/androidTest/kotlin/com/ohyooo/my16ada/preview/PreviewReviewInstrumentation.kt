@@ -61,7 +61,7 @@ public class PreviewReviewInstrumentation : Instrumentation() {
                 val applied = preview.resources.configuration.fontScale
                 check(abs(applied - requested) < 0.01f) { "Preview font scale requested $requested but got $applied" }
                 val review: View? = preview.findViewById(R.id.review)
-                check(review?.isShown == true) { "The preview module lost its review entry" }
+                check(review?.isShown == true) { "The app lost its review entry" }
                 applied
             }
             try {

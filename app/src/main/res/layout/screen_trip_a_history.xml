@@ -34,6 +34,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
+                    android:baselineAligned="false"
                     android:id="@+id/trip_history1"
                     android:minHeight="88dp"
                     android:tag="TRIP_A_DETAILS">
@@ -91,6 +92,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
+                    android:baselineAligned="false"
                     android:id="@+id/trip_history2"
                     android:minHeight="88dp"
                     android:tag="SECOND_TRIP_A_RECORD">
@@ -148,6 +150,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
+                    android:baselineAligned="false"
                     android:id="@+id/trip_history3"
                     android:minHeight="88dp"
                     android:tag="THIRD_TRIP_A_RECORD">

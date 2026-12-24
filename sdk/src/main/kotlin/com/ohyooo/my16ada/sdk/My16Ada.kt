@@ -26,53 +26,6 @@ import com.ohyooo.my16ada.sdk.telemetry.TelemetryProvider
 import com.ohyooo.my16ada.sdk.database.DatabaseProvider
 import java.lang.ref.WeakReference
 import java.util.Collections
-import java.util.TreeSet
-
-public enum class PermissionState { GRANTED, DENIED, UNDECLARED }
-public data class PermissionStatus(val name: String, val state: PermissionState)
-
-
-internal object AppPermissions {
-    val names: List<String> = Collections.unmodifiableList(listOf(
-        "android.permission.ACCESS_FINE_LOCATION", "android.permission.BLUETOOTH",
-        "android.permission.ACCESS_WIFI_STATE", "android.permission.ACCESS_NETWORK_STATE", "android.permission.CAMERA",
-        My16Ada.VEHICLE_RW,
-        "com.mitsubishielectric.ada.permission.diag.ACCESS_DIAG_SERVICE",
-        "com.mitsubishielectric.ada.permission.screenshot.ACCESS_SCREENSHOT_SERVICE"
-    ))
-
-    fun declared(app: Context, trace: ReadTrace? = ReadTraceBus.trace): Set<String> =
-        ReadTraceBus.value("android.api.PackageManager.getPackageInfo",
-            state = { DataState.CACHED },
-            classify = {
-                when (it) {
-                    is PackageManager.NameNotFoundException -> DataState.UNAVAILABLE
-                    is SecurityException -> DataState.DENIED
-                    else -> DataState.ERROR
-                }
-            }, request = "package=self;flags=GET_PERMISSIONS",
-            response = { "declared_count=${it.size}" }, observer = trace) {
-            app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS)
-                .requestedPermissions?.toSet() ?: emptySet()
-        }
-
-    fun check(app: Context, name: String, trace: ReadTrace? = ReadTraceBus.trace): Int =
-        ReadTraceBus.value("android.api.PackageManager.checkPermission",
-            state = { if (it == PackageManager.PERMISSION_GRANTED) DataState.OK else DataState.UNAVAILABLE },
-            classify = { if (it is SecurityException) DataState.DENIED else DataState.ERROR },
-            request = "package=self;permission=$name", response = { it.toString() }, observer = trace) {
-            app.packageManager.checkPermission(name, app.packageName)
-        }
-
-    fun status(app: Context, name: String, declared: Set<String>, trace: ReadTrace? = ReadTraceBus.trace): PermissionStatus {
-        val state = when {
-            check(app, name, trace) == PackageManager.PERMISSION_GRANTED -> PermissionState.GRANTED
-            name !in declared -> PermissionState.UNDECLARED
-            else -> PermissionState.DENIED
-        }
-        return PermissionStatus(name, state)
-    }
-}
 
 
 public interface Subscription {
@@ -137,11 +90,7 @@ public class My16Ada(
     private class Queued(var row: Reading, var sequence: Long)
     private val listeners = linkedMapOf<Subscription, Observer>()
     private var active = emptyList<DataProvider>()
-    private val positions = HashMap<String, Int>()
-    private val latest = ArrayList<Reading>()
-    private var denied = 0
-    private var capabilityChannels: TreeSet<String>? = null
-    private var published: List<Reading>? = null
+    private val readings = SessionReadings()
     private val queueLock = Any()
     private var pending = linkedMapOf<String, Queued>()
     private var sequence = 0L
@@ -238,60 +187,37 @@ public class My16Ada(
 
 
     public val channelCount: Int
-        get() { requireMain(); return if (locationAccessLost) 0 else latest.size }
+        get() { requireMain(); return if (locationAccessLost) 0 else readings.size }
 
     public val deniedChannelCount: Int
-        get() { requireMain(); return if (locationAccessLost) 0 else denied }
+        get() { requireMain(); return if (locationAccessLost) 0 else readings.denied }
 
     public fun snapshot(): List<Reading> {
         requireMain()
         if (locationAccessLost) return emptyList()
-        return published ?: Collections.unmodifiableList(ArrayList(latest)).also { published = it }
+        return readings.snapshot()
     }
 
 
     public fun reading(id: String): Reading? {
         requireMain()
-        return if (locationAccessLost) null else positions[id]?.let { latest[it] }
+        return if (locationAccessLost) null else readings[id]
     }
 
 
     public fun readingsFor(entry: CatalogEntry): List<Reading> {
         requireMain()
         if (!isRunning || locationAccessLost || !entry.hasDirectReadings()) return emptyList()
-        val fields = DirectFields(entry)
-        return Collections.unmodifiableList(latest.filter { fields.contains(it.id) && it.isDirectValue() })
+        return readings.direct(entry)
     }
 
 
     internal fun publicCapabilityReadings(entry: CatalogEntry): List<Reading> {
         requireMain()
         if (!isRunning || locationAccessLost) return emptyList()
-        val keys = capabilityChannels ?: TreeSet(positions.keys).also { capabilityChannels = it }
-        val fields = DirectFields(entry)
-        val rows = linkedMapOf<String, Reading>()
-        fun include(id: String) {
-            val row = latest[positions[id] ?: return]
-            if (fields.contains(id) && row.isDirectValue()) rows[id] = row
-        }
-        for (prefix in entry.readingPrefixes) {
-            include(prefix)
-            val descendants = "$prefix."
-            for (id in keys.tailSet(descendants)) {
-                if (!id.startsWith(descendants)) break
-                include(id)
-            }
-        }
-        return if (locationAccessLost) emptyList() else Collections.unmodifiableList(rows.values.toList())
+        val result = readings.capabilities(entry)
+        return if (locationAccessLost) emptyList() else result
     }
-
-    private class DirectFields(entry: CatalogEntry) {
-        private val matcher = ReadingMatcher(entry.readingPrefixes)
-        private val filter = entry.channelFilter()
-        fun contains(id: String) = matcher.matches(id) && filter?.invoke(id) != false
-    }
-
-    private fun Reading.isDirectValue() = !isReceiptOnly() && !fromCpuMask()
 
 
     public fun subscribeReadings(entry: CatalogEntry, listener: ReadingObserver): Subscription {
@@ -345,7 +271,7 @@ public class My16Ada(
     public fun readingsFor(matcher: ReadingMatcher): List<Reading> {
         requireMain()
         if (locationAccessLost) return emptyList()
-        return Collections.unmodifiableList(latest.filter { matcher.matches(it.id) })
+        return readings.matching(matcher)
     }
 
     @Deprecated(
@@ -768,13 +694,7 @@ public class My16Ada(
                 SdkWarning.PROVIDER_STOP.report()
             }
         }
-        val changed = latest.isNotEmpty()
-        latest.clear()
-        positions.clear()
-        denied = 0
-        capabilityChannels = null
-        published = null
-        return changed
+        return readings.clear()
     }
 
     private inline fun guarded(id: String, token: Long, action: () -> Unit) {
@@ -847,17 +767,7 @@ public class My16Ada(
             scheduled = false
             rows
         }
-        for (entry in batch) {
-            val row = entry.row
-            val index = positions[row.id]
-            if (index == null) {
-                positions[row.id] = latest.size
-                latest.add(row)
-                capabilityChannels?.add(row.id)
-            } else if (latest.set(index, row).state == DataState.DENIED) denied--
-            if (row.state == DataState.DENIED) denied++
-        }
-        published = null
+        for (entry in batch) readings.put(entry.row)
         publish(batch)
     }
 

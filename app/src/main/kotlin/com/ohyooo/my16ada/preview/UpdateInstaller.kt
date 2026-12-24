@@ -18,12 +18,19 @@ import android.util.Log
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.ScheduledThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 
 internal object UpdateInstaller {
     private const val AUTHORITY_SUFFIX = ".updates"
     private const val PREFIX = "cc-update-"
     private const val SUFFIX = ".apk"
     private const val EXPIRY_MS = 30 * 60_000L
+    private val expiryTasks = mutableMapOf<File, ScheduledFuture<*>>()
+    private val expiry = ScheduledThreadPoolExecutor(1) {
+        Thread(it, "CarCenter-UpdateExpiry").apply { isDaemon = true }
+    }
     val usesLegacyFileUri: Boolean get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.N
 
     fun create(context: Context): File = File.createTempFile(PREFIX, SUFFIX, context.filesDir).also { file ->
@@ -43,7 +50,12 @@ internal object UpdateInstaller {
         name.startsWith(PREFIX) && name.endsWith(SUFFIX) && name.length < 80 &&
             name.all { it in 'a'..'z' || it in '0'..'9' || it == '-' || it == '.' }
 
-    private fun isFresh(file: File): Boolean = System.currentTimeMillis() - file.lastModified() in 0L until EXPIRY_MS
+    fun remainingLifetime(file: File): Long {
+        val age = System.currentTimeMillis() - file.lastModified()
+        return if (age in 0L until EXPIRY_MS) EXPIRY_MS - age else 0L
+    }
+
+    private fun isFresh(file: File): Boolean = remainingLifetime(file) > 0L
 
     fun resolveFile(context: Context, uri: Uri): File {
         val name = uri.pathSegments.singleOrNull()
@@ -59,7 +71,7 @@ internal object UpdateInstaller {
     @Suppress("DEPRECATION")
     @android.annotation.SuppressLint("SetWorldReadable")
     fun intent(context: Context, file: File, bytes: Long): Intent? {
-        if (!file.isFile || !isFresh(file) || file.canWrite() || file.length() != bytes) return null
+        if (!file.isFile || !isFresh(file) || file.canWrite() || file.length() != bytes) throw FileNotFoundException()
         val path = if (usesLegacyFileUri) Uri.fromFile(file) else uri(context, file)
         val intent = Intent(Intent.ACTION_INSTALL_PACKAGE)
             .setDataAndType(path, UPDATE_APK_MIME)
@@ -102,7 +114,18 @@ internal object UpdateInstaller {
         } else context.revokeUriPermission(uri(context, file), Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
+    fun keepUntilExpiry(context: Context, file: File): Long {
+        val remaining = remainingLifetime(file)
+        synchronized(expiryTasks) {
+            if (file !in expiryTasks) expiryTasks[file] = expiry.schedule(Runnable {
+                remove(context, file)
+            }, remaining, TimeUnit.MILLISECONDS)
+        }
+        return remaining
+    }
+
     fun remove(context: Context, file: File) {
+        if (synchronized(expiryTasks) { expiryTasks.remove(file)?.cancel(false) } == true) expiry.purge()
         try { revokeRead(context, file) } catch (e: RuntimeException) {
             Log.w("CarCenterUpdate", "Could not revoke staged APK URI", e)
         } finally {

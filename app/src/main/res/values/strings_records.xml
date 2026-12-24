@@ -24,6 +24,7 @@
     <string name="record_gps_unavailable">GPS 提供方不可用，未获取位置。</string>
     <string name="record_gps_limit">已达到本段记录容量，后续不再保存轨迹。</string>
     <string name="record_not_saved">本机驾驶记录保存失败。</string>
+    <string name="record_consumer_failed">驾驶记录接收异常，已暂停向记录功能交付车辆数据。</string>
     <string name="record_retention_forever">不自动删除</string>
     <string name="record_retention_seven">7 天</string>
     <string name="record_retention_thirty">30 天</string>
@@ -34,7 +35,7 @@
     <string name="record_delete_failed">未能删除所选记录。</string>
     <string name="record_track_permission">精确位置权限未获准，轨迹不显示也不导出。</string>
     <string name="record_track_error">已保存的轨迹无法读取，未向外导出。</string>
-    <string name="record_track_parked">请在安全停车并结束车辆会话后查看或导出。</string>
+    <string name="record_track_parked">仅在车机确认车速为零、驻车制动已拉起且未限制操作时可查看或导出轨迹。</string>
     <string name="record_track_count">Android GPS · %1$d 个已保存的位置点</string>
     <string name="record_track_time">%1$s  ·  %2$s  ·  %3$s</string>
     <string name="record_track_gap">存在定位缺口，路线不连过缺口。</string>
@@ -42,6 +43,11 @@
     <string name="record_track_pause">暂停</string>
     <string name="record_export_choose_local">保存到 Car Center 本机目录</string>
     <string name="record_export_destination">本地保存位置：%1$s</string>
-    <string name="record_export_saved">GPX 已保存至 %1$s</string>
+    <string name="record_export_saved">GPX 已保存至 %1$s
+文件包含位置和时间，分享后所选应用可读取此文件</string>
     <string name="record_export_failed">GPX 导出失败，保留原记录。</string>
+    <string name="record_more">加载更多记录</string>
+    <string name="record_gps_remaining">%1$s 剩余 %2$d 个定位点</string>
+    <string name="record_share">分享 GPX</string>
+    <string name="record_share_unavailable">当前无法分享，文件已保留在本机</string>
 </resources>

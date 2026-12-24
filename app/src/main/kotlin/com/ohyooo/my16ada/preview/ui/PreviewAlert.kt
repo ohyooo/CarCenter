@@ -1,4 +1,4 @@
-package com.ohyooo.my16ada.preview
+package com.ohyooo.my16ada.preview.ui
 
 import android.app.Activity
 import android.app.Dialog
@@ -17,13 +17,14 @@ internal fun previewMessageDialog(
     positive: Int = android.R.string.ok,
     negative: Int? = null,
     onConfirm: () -> Unit = {},
+    onSecondary: (() -> Unit)? = null,
     onCancel: (() -> Unit)? = null,
 ): Dialog {
     val (dialog, ui) = previewAlert(activity, title, positive, negative)
     ui.alertMessage.text = message
     ui.alertMessage.visibility = View.VISIBLE
     ui.alertPositive.setOnClickListener { onConfirm(); dialog.dismiss() }
-    ui.alertNegative.setOnClickListener { onCancel?.invoke(); dialog.dismiss() }
+    ui.alertNegative.setOnClickListener { (onSecondary ?: onCancel)?.invoke(); dialog.dismiss() }
     if (onCancel != null) dialog.setOnCancelListener { onCancel() }
     return dialog
 }

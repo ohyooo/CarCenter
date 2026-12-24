@@ -4,7 +4,8 @@
     <string name="live_waiting">等待数据</string>
     <string name="live_receiving">收到车辆读数</string>
     <string name="live_system_only">系统有读数，车辆待确认</string>
-    <string name="live_start_failed">未能启动读取会话</string>
+    <string name="live_session_failed">读取会话失败</string>
+    <string name="live_session_location_denied">定位访问被拒</string>
     <string name="live_oem_grant">本应用厂商权限：%1$s；服务返回另行确认</string>
     <string name="live_granted">已授权</string>
     <string name="live_denied">访问被拒</string>

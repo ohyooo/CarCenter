@@ -1,46 +1,48 @@
 package com.ohyooo.my16ada.preview
 
-import com.ohyooo.my16ada.R
-import com.ohyooo.my16ada.preview.ReviewRoute.*
-
-import android.view.View
 import android.text.format.DateFormat
-import com.ohyooo.my16ada.sdk.DataState
-import com.ohyooo.my16ada.sdk.Reading
+import android.view.View
+import com.ohyooo.my16ada.R
 import com.ohyooo.my16ada.R.string as Copy
+import com.ohyooo.my16ada.databinding.ScreenClimateStatusBinding
 import com.ohyooo.my16ada.databinding.ScreenDrivingOverviewBinding
 import com.ohyooo.my16ada.databinding.ScreenDrivingSignalsBinding
-import com.ohyooo.my16ada.databinding.ScreenClimateStatusBinding
-import com.ohyooo.my16ada.databinding.ScreenPowerAndTemperaturesBinding
 import com.ohyooo.my16ada.databinding.ScreenLightingAndParkingBinding
+import com.ohyooo.my16ada.databinding.ScreenPowerAndTemperaturesBinding
 import com.ohyooo.my16ada.databinding.ScreenVehicleOverviewBinding
+import com.ohyooo.my16ada.preview.ReviewRoute.*
+import com.ohyooo.my16ada.preview.driving.GearDebug
+import com.ohyooo.my16ada.preview.session.ConnectionPhase
+import com.ohyooo.my16ada.preview.session.ConnectionUi
+import com.ohyooo.my16ada.sdk.DataState
+import com.ohyooo.my16ada.sdk.Reading
 
 
 internal fun bindDrivePreview(root: View, page: ReviewRoute, navigate: (ReviewRoute) -> Unit): (() -> Boolean)? {
     when (ReviewCatalog.byId.getValue(page).base) {
-        DRIVING_OVERVIEW -> ScreenDrivingOverviewBinding.bind(root).render(page)
+        DRIVING_OVERVIEW -> root.driveBinding(ScreenDrivingOverviewBinding::bind).render(page)
         VEHICLE_OVERVIEW -> with(ScreenVehicleOverviewBinding.bind(root)) {
             driveOpenSignals.setOnClickListener { navigate(DRIVING_SIGNALS) }
             driveOpenClimate.setOnClickListener { navigate(CLIMATE_STATUS) }
             driveOpenPower.setOnClickListener { navigate(POWER_AND_TEMPERATURES) }
             driveOpenLighting.setOnClickListener { navigate(LIGHTING_AND_PARKING) }
         }
-        DRIVING_SIGNALS -> bindDrivingSignals(ScreenDrivingSignalsBinding.bind(root).root, page)
-        CLIMATE_STATUS -> ScreenClimateStatusBinding.bind(root).render(page == CLIMATE_READING_PARTIAL)
-        POWER_AND_TEMPERATURES -> ScreenPowerAndTemperaturesBinding.bind(root).render(page == POWER_READING_ERROR)
-        LIGHTING_AND_PARKING -> ScreenLightingAndParkingBinding.bind(root).render()
+        DRIVING_SIGNALS -> bindDrivingSignals(root.driveBinding(ScreenDrivingSignalsBinding::bind).root, page)
+        CLIMATE_STATUS -> root.driveBinding(ScreenClimateStatusBinding::bind).render(page == CLIMATE_READING_PARTIAL)
+        POWER_AND_TEMPERATURES -> root.driveBinding(ScreenPowerAndTemperaturesBinding::bind).render(page == POWER_READING_ERROR)
+        LIGHTING_AND_PARKING -> root.driveBinding(ScreenLightingAndParkingBinding::bind).render()
         else -> Unit
     }
     return null
 }
 
 
-internal fun bindLiveDrive(root: View, route: ReviewRoute, rows: Map<String, Reading>, gearDebug: GearDebug?) {
+internal fun bindLiveDrive(root: View, route: ReviewRoute, rows: Map<String, Reading>, gearDebug: GearDebug?, connection: ConnectionUi) {
     val base = ReviewCatalog.byId.getValue(route).base
 
     if (rows.isEmpty() && route != base) return
     when (base) {
-        DRIVING_OVERVIEW -> root.driveBinding(ScreenDrivingOverviewBinding::bind).renderLive(rows, gearDebug)
+        DRIVING_OVERVIEW -> root.driveBinding(ScreenDrivingOverviewBinding::bind).renderLive(rows, gearDebug, connection)
         DRIVING_SIGNALS -> renderLiveDrivingSignals(root.driveBinding(ScreenDrivingSignalsBinding::bind).root, rows, gearDebug)
         CLIMATE_STATUS -> root.driveBinding(ScreenClimateStatusBinding::bind).renderLive(rows)
         POWER_AND_TEMPERATURES -> root.driveBinding(ScreenPowerAndTemperaturesBinding::bind).renderLive(rows)
@@ -52,16 +54,23 @@ internal fun bindLiveDrive(root: View, route: ReviewRoute, rows: Map<String, Rea
 private inline fun <reified T> View.driveBinding(create: (View) -> T): T =
     (getTag(R.id.drive_live_binding) as? T) ?: create(this).also { setTag(R.id.drive_live_binding, it) }
 
-private fun ScreenDrivingOverviewBinding.renderLive(rows: Map<String, Reading>, gearDebug: GearDebug?) {
+private fun ScreenDrivingOverviewBinding.renderLive(rows: Map<String, Reading>, gearDebug: GearDebug?, connection: ConnectionUi) {
     val context = root.context
-    val active = rows.isNotEmpty()
+    val phase = connection.phase
+    val note = when (phase) {
+        ConnectionPhase.OFFLINE -> Copy.drive_after_connect
+        ConnectionPhase.CONNECTING -> Copy.drive_connecting
+        ConnectionPhase.FAILED -> Copy.live_session_failed
+        ConnectionPhase.LOCATION_ACCESS_LOST -> Copy.live_session_location_denied
+        else -> Copy.drive_waiting
+    }
     val dash = context.getText(Copy.drive_dash)
     val gear = overviewGear(rows, context)
-    driveGearHeading.setText(when {
+    driveGearHeading.setDriveText(context.getText(when {
         gear.noteId != Copy.drive_live_shift_callback -> Copy.drive_live_gear_heading
         gear.text == "R" -> Copy.drive_live_reverse_heading
         else -> Copy.drive_live_shift_heading
-    })
+    }))
     driveLiveGear.setDriveText(gear.text ?: dash)
     driveGearReason.setDriveText(if (gear.state == DataState.CACHED && gear.text != null)
         context.getString(Copy.drive_live_gear_cache, context.getText(gear.noteId)) else gear.annotation(context))
@@ -69,24 +78,25 @@ private fun ScreenDrivingOverviewBinding.renderLive(rows: Map<String, Reading>, 
         gearDebug.status != Copy.drive_gear_debug_reverse)
     driveEstimatedGear.setDriveText(gearDebug?.gear?.let { context.getString(Copy.drive_gear_debug_value, it) }
         ?: context.getText(Copy.drive_gear_debug_placeholder))
-    driveConnectingProgress.show(false)
+    driveConnectingProgress.show(phase == ConnectionPhase.CONNECTING)
     driveSessionDistance.setDriveText(dash)
     driveSessionDistanceUnit.setDriveUnit(null)
 
 
     driveSessionDistanceNote.setDriveText(context.getText(
-        if (active) Copy.drive_live_distance_unproven else Copy.drive_after_connect))
+        if (phase == ConnectionPhase.RECEIVING) Copy.drive_live_distance_unproven else note))
     driveSessionElapsed.setDriveText(dash)
     driveSessionElapsedUnit.setDriveUnit(null)
-    driveSessionElapsedNote.setDriveText(context.getText(if (active) Copy.drive_waiting else Copy.drive_after_connect))
+    driveSessionElapsedNote.setDriveText(context.getText(note))
 
 
-    driveClimateFallback.show(active)
-    driveTrendCard.show(!active)
+    val showTemperatures = connection.active && rows.isNotEmpty()
+    driveClimateFallback.show(showTemperatures)
+    driveTrendCard.show(!showTemperatures)
     driveTrendPlot.show(false)
     driveTrendAxis.show(false)
-    driveTrendState.setDriveText(context.getText(Copy.drive_no_session))
-    if (active) {
+    driveTrendState.setDriveText(context.getText(if (phase == ConnectionPhase.OFFLINE) Copy.drive_no_session else note))
+    if (showTemperatures) {
         driveFallbackCabin.setDriveValue(cabinTemperature(rows), driveFallbackCabinUnit, driveFallbackCabinState)
         driveFallbackSetting.setDriveValue(setTemperature(rows), driveFallbackSettingUnit, driveFallbackSettingState)
     }

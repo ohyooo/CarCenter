@@ -69,7 +69,6 @@
     <string name="st_bluetooth">蓝牙</string>
 
     <string name="st_stream_title">音响与音乐流</string>
-    <string name="st_audio_power_label">原厂音响电源</string>
     <string name="st_stream_level_label">Android 音乐流级数</string>
     <string name="st_stream_level_value">— / —</string>
     <string name="st_stream_active_label">Android 音乐流活动</string>
@@ -106,7 +105,8 @@
     <string name="st_sensors">传感器</string>
     <string name="st_accelerometer">加速度传感器</string>
 
-    <string name="st_toggle_sample">展开／收起</string>
+    <string name="st_expand_sample">展开</string>
+    <string name="st_collapse_sample">收起</string>
     <string name="st_x_axis">X　— m/s²</string>
     <string name="st_y_axis">Y　— m/s²</string>
     <string name="st_z_axis">Z　— m/s²</string>

@@ -4,49 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.ohyooo.my16ada.R
 import com.ohyooo.my16ada.preview.ReviewRoute.*
+import com.ohyooo.my16ada.preview.driving.GearDebug
+import com.ohyooo.my16ada.preview.driving.PreviewGearEstimate
+import com.ohyooo.my16ada.preview.driving.gearInputsChanged
+import com.ohyooo.my16ada.preview.session.ConnectionUi
+import com.ohyooo.my16ada.preview.session.ReadingUi
+import com.ohyooo.my16ada.preview.session.SessionFrame
+import com.ohyooo.my16ada.preview.ui.PreviewPageInputs
+import com.ohyooo.my16ada.preview.update.UpdateUi
 import com.ohyooo.my16ada.sdk.CatalogMeasurement
-import com.ohyooo.my16ada.sdk.DataState
 import com.ohyooo.my16ada.sdk.PermissionState
-import com.ohyooo.my16ada.sdk.Reading
-import com.ohyooo.my16ada.sdk.isReceiptOnly
-import java.util.Collections
-
-internal enum class ConnectionPhase { OFFLINE, CONNECTING, FAILED, WAITING, SYSTEM_ONLY, RECEIVING }
-
-internal data class ConnectionUi(val phase: ConnectionPhase = ConnectionPhase.OFFLINE) {
-    val active: Boolean get() = when (phase) {
-        ConnectionPhase.WAITING, ConnectionPhase.SYSTEM_ONLY, ConnectionPhase.RECEIVING -> true
-        else -> false
-    }
-}
-
-
-internal class ReadingUi(
-    val epoch: Long = 0L,
-    val revision: Long = 0L,
-    rows: Map<String, Reading> = emptyMap(),
-    permissions: Map<String, PermissionState> = emptyMap(),
-) {
-
-    val rows: Map<String, Reading> = rows.immutableSnapshot()
-    val permissions: Map<String, PermissionState> = permissions.immutableSnapshot()
-
-    val activePhase: ConnectionPhase by lazy(LazyThreadSafetyMode.NONE) {
-        var phase = ConnectionPhase.WAITING
-        for (row in this.rows.values) {
-            if (row.state != DataState.OK || row.value == null || row.isReceiptOnly()) continue
-            if (row.id.startsWith("vehicle.") && row.id != "vehicle.firmware") return@lazy ConnectionPhase.RECEIVING
-            if (row.id.startsWith("hu.") || row.id.startsWith("linux.")) phase = ConnectionPhase.SYSTEM_ONLY
-        }
-        phase
-    }
-
-
-    fun permission(name: String): PermissionState? = permissions[name]
-}
-
-private fun <K, V> Map<K, V>.immutableSnapshot(): Map<K, V> =
-    if (isEmpty()) emptyMap() else Collections.unmodifiableMap(LinkedHashMap(this))
 
 internal data class SettingsUi(
     val saving: Boolean = false,
@@ -67,6 +34,11 @@ internal data class ReadCheckUi(
     val canStart: Boolean,
 )
 
+internal data class ReadCheckControls(
+    val filter: PreviewReadChecks.Filter = PreviewReadChecks.Filter.NEW,
+    val expanded: Pair<PreviewReadChecks.Lane, String>? = null,
+)
+
 internal data class StatisticsUi(
     val enabled: Boolean,
     val running: Boolean,
@@ -77,22 +49,10 @@ internal data class StatisticsUi(
 )
 
 internal sealed interface PreviewAction {
-    data class Snapshot(
-        val page: ReviewPage,
-        val sourceRoot: ReviewRoute,
-        val readings: ReadingUi,
-        val active: Boolean,
-        val foreground: Boolean,
-        val now: Long,
-        val settings: SettingsUi,
-        val update: PreviewUpdate.State,
-        val statistics: StatisticsUi?,
-        val camera: CameraOverviewUi?,
-        val check: ReadCheckUi?,
-    ) : PreviewAction
-
-    data class Open(val route: ReviewRoute) : PreviewAction
+    data class Navigate(val destination: NavigationIntent) : PreviewAction
     data object Back : PreviewAction
+    data object OpenReviewCatalog : PreviewAction
+    data class LocalDialogConfirmed(val route: ReviewRoute) : PreviewAction
     data object ToggleSamples : PreviewAction
     data object DisconnectConfirmed : PreviewAction
     data object ExitConfirmed : PreviewAction
@@ -105,17 +65,15 @@ internal sealed interface PreviewAction {
     data class TurnCameraChanged(val enabled: Boolean) : PreviewAction
     data class LocationChanged(val enabled: Boolean) : PreviewAction
     data object StartupUpdateCheck : PreviewAction
-    data class DownloadConfirmed(val offer: UpdateOffer) : PreviewAction
-    data class OfferDismissed(val offer: UpdateOffer) : PreviewAction
+    data class DownloadConfirmed(val ticket: Long) : PreviewAction
+    data class OfferDismissed(val ticket: Long) : PreviewAction
     data object ReadCheckClick : PreviewAction
+    data class ReadCheckFilterSelected(val filter: PreviewReadChecks.Filter) : PreviewAction
+    data class ReadCheckRowClicked(val key: Pair<PreviewReadChecks.Lane, String>) : PreviewAction
     data object StatisticsClick : PreviewAction
-    data class UpdateChanged(val value: PreviewUpdate.State) : PreviewAction
-    data class UpdateClick(val displayed: PreviewUpdate.State) : PreviewAction
+    data class UpdateClick(val displayed: UpdateUi) : PreviewAction
     data object SessionClick : PreviewAction
     data object RootClick : PreviewAction
-    data object BeginConnection : PreviewAction
-    data class ConnectionFinished(val success: Boolean) : PreviewAction
-    data object CancelConnection : PreviewAction
     data object ClearSession : PreviewAction
 }
 
@@ -123,16 +81,20 @@ internal data class PreviewUiState(
     val page: ReviewRoute = DRIVING_OVERVIEW,
     val base: ReviewRoute = DRIVING_OVERVIEW,
     val sourceRoot: ReviewRoute = DRIVING_OVERVIEW,
-    val connection: ConnectionUi = ConnectionUi(),
-    val readings: ReadingUi = ReadingUi(),
+    val session: SessionFrame = SessionFrame(),
     val gear: GearDebug? = null,
     val samplesVisible: Boolean = true,
     val settings: SettingsUi = SettingsUi(),
-    val update: PreviewUpdate.State = PreviewUpdate.State.Idle,
+    val update: UpdateUi = UpdateUi.Idle,
     val statistics: StatisticsUi? = null,
     val camera: CameraOverviewUi? = null,
     val check: ReadCheckUi? = null,
+    val checkControls: ReadCheckControls = ReadCheckControls(),
+    val fmPublished: FmPublishedUi? = null,
+    val pageRevision: Long = 0L,
 ) {
+    val connection: ConnectionUi get() = session.connection
+    val readings: ReadingUi get() = session.readings
     val reviewMode: Boolean get() = page != base
 }
 
@@ -140,27 +102,26 @@ internal data class PreviewUiState(
 internal class PreviewViewModel(initialState: PreviewUiState = PreviewUiState()) :
     BaseViewModel<PreviewUiState>(initialState) {
 
-    private enum class Attempt { IDLE, STARTING, FAILED }
-
-    private var attempt = Attempt.IDLE
     private val gearEstimate = PreviewGearEstimate()
-    val connecting: Boolean get() = attempt == Attempt.STARTING
+    private var usingLiveGear = false
 
     fun reduce(action: PreviewAction): PreviewEffect? {
         val current = state.value
         when (action) {
-            is PreviewAction.UpdateChanged -> setState(current.copy(update = action.value))
             is PreviewAction.UpdateClick -> {
                 if (action.displayed != current.update) return null
-                return when (val update = current.update) {
-                    is PreviewUpdate.State.Ready -> PreviewEffect.Install
-                    is PreviewUpdate.State.Installing, is PreviewUpdate.State.Downloading, PreviewUpdate.State.Checking -> null
-                    else -> if (update.pendingOffer != null) PreviewEffect.Navigate(CONFIRM_APP_UPDATE)
-                        else PreviewEffect.CheckUpdate
+                val update = current.update
+                return when {
+                    update is UpdateUi.Ready -> PreviewEffect.Install(update.ticket)
+                    update.pendingOffer != null -> PreviewEffect.Navigate(NavigationIntent.Open(CONFIRM_APP_UPDATE))
+                    update.canCheck -> PreviewEffect.CheckUpdate
+                    else -> null
                 }
             }
-            is PreviewAction.Open -> return PreviewEffect.Navigate(action.route)
+            is PreviewAction.Navigate -> return PreviewEffect.Navigate(action.destination)
             PreviewAction.Back -> return PreviewEffect.Back
+            PreviewAction.OpenReviewCatalog -> return PreviewEffect.ShowReviewCatalog
+            is PreviewAction.LocalDialogConfirmed -> return PreviewEffect.ConfirmLocalDialog(action.route)
             PreviewAction.ToggleSamples -> setState(current.copy(samplesVisible = !current.samplesVisible))
             PreviewAction.DisconnectConfirmed -> return PreviewEffect.Disconnect
             PreviewAction.ExitConfirmed -> return PreviewEffect.Exit
@@ -172,66 +133,96 @@ internal class PreviewViewModel(initialState: PreviewUiState = PreviewUiState())
             is PreviewAction.CameraPowerChanged -> return PreviewEffect.CameraPower(action.enabled)
             is PreviewAction.TurnCameraChanged -> return PreviewEffect.TurnCamera(action.enabled)
             is PreviewAction.LocationChanged -> return PreviewEffect.Location(action.enabled && current.connection.active)
-            PreviewAction.StartupUpdateCheck -> return PreviewEffect.CheckUpdate
-            is PreviewAction.DownloadConfirmed -> if (current.update.pendingOffer === action.offer) {
-                return PreviewEffect.Download(action.offer)
+            PreviewAction.StartupUpdateCheck -> if (current.update.canCheck) return PreviewEffect.CheckUpdate
+            is PreviewAction.DownloadConfirmed -> if (current.update.pendingOffer?.ticket == action.ticket) {
+                return PreviewEffect.Download(action.ticket)
             }
-            is PreviewAction.OfferDismissed -> return PreviewEffect.SkipOffer(action.offer)
+            is PreviewAction.OfferDismissed -> if (current.update.pendingOffer?.ticket == action.ticket) {
+                return PreviewEffect.SkipOffer(action.ticket)
+            }
             PreviewAction.ReadCheckClick -> if (current.check?.canStart == true) return PreviewEffect.StartReadCheck
+            is PreviewAction.ReadCheckFilterSelected -> if (current.checkControls.filter != action.filter) {
+                setState(current.copy(checkControls = current.checkControls.copy(filter = action.filter)))
+            }
+            is PreviewAction.ReadCheckRowClicked -> if (current.page == READ_ONLY_CHECK) {
+                val controls = current.checkControls
+                setState(current.copy(checkControls = controls.copy(expanded = action.key.takeUnless { controls.expanded == it })))
+            }
             PreviewAction.StatisticsClick -> if (current.statistics?.canStart == true && !current.statistics.running) {
                 return PreviewEffect.RefreshStatistics(current.page)
             }
-            PreviewAction.SessionClick -> return if (current.connection.active) {
-                PreviewEffect.Navigate(DISCONNECT_VEHICLE)
-            } else PreviewEffect.Connect
+            PreviewAction.SessionClick -> return when {
+                current.connection.connecting -> null
+                current.connection.active -> PreviewEffect.Navigate(NavigationIntent.Open(DISCONNECT_VEHICLE))
+                else -> PreviewEffect.Connect
+            }
             PreviewAction.RootClick -> return when {
                 current.settings.saving -> null
                 current.settings.rootAllowed -> PreviewEffect.Root(false)
-                else -> PreviewEffect.Navigate(ENABLE_ROOT_PERMISSION)
+                else -> PreviewEffect.Navigate(NavigationIntent.Open(ENABLE_ROOT_PERMISSION))
             }
-            PreviewAction.BeginConnection -> attempt = Attempt.STARTING
-            is PreviewAction.ConnectionFinished -> attempt = if (action.success) Attempt.IDLE else Attempt.FAILED
-            PreviewAction.CancelConnection -> if (connecting) attempt = Attempt.IDLE
-            PreviewAction.ClearSession -> {
-                attempt = Attempt.IDLE
-                gearEstimate.clear()
-                setState(current.copy(
-                    connection = ConnectionUi(), readings = ReadingUi(), gear = null, statistics = null,
-                    camera = null, check = null,
-                    settings = current.settings.copy(optedIn = false, permission = null),
-                ))
-            }
-            is PreviewAction.Snapshot -> setState(snapshot(action))
+            PreviewAction.ClearSession -> setState(withoutPageDerivedState(current))
         }
         return null
     }
 
-    private fun snapshot(input: PreviewAction.Snapshot): PreviewUiState = with(input) {
-        val phase = when {
-            connecting -> ConnectionPhase.CONNECTING
-            active -> readings.activePhase
-            attempt == Attempt.FAILED -> ConnectionPhase.FAILED
-            else -> ConnectionPhase.OFFLINE
-        }
-        val gear = if (page.base == DRIVING_OVERVIEW || page.id == ReviewRoute.DRIVING_SIGNALS) {
-            gearEstimate.update(readings.rows.takeIf { active && foreground }.orEmpty(), settings.estimatedGearEnabled, now)
+    private fun withoutPageDerivedState(current: PreviewUiState): PreviewUiState {
+        gearEstimate.clear()
+        usingLiveGear = false
+        return current.copy(
+            gear = null, statistics = null,
+            camera = null, check = null, fmPublished = null,
+            settings = current.settings.copy(optedIn = false, permission = null),
+        )
+    }
+
+
+    fun presentSessionFrame(frame: SessionFrame) {
+        setState(withoutPageDerivedState(state.value).copy(session = frame))
+    }
+
+
+    fun presentUpdate(value: UpdateUi) {
+        val current = state.value
+        if (current.update != value) setState(current.copy(update = value))
+    }
+
+
+    fun present(session: SessionFrame, input: PreviewPageInputs, now: Long, invalidate: Boolean) = with(input) {
+        val current = state.value
+        val liveGear = session.connection.active && foreground
+        val gear = if (page.base == DRIVING_OVERVIEW || page.id == DRIVING_SIGNALS) {
+            val reads = session.readings
+            val prior = current.gear
+            val sameEpoch = current.readings.epoch == reads.epoch
+            if (!sameEpoch) gearEstimate.clear()
+            if (prior != null && sameEpoch && prior.enabled == settings.estimatedGearEnabled && usingLiveGear == liveGear &&
+                (prior.redrawAt == null || now < prior.redrawAt) &&
+                (!liveGear || !gearInputsChanged(current.readings, reads))) prior
+            else gearEstimate.update(if (liveGear) reads.rows else emptyMap(), settings.estimatedGearEnabled, now)
         } else {
             gearEstimate.clear()
             null
         }
-        state.value.copy(
+        usingLiveGear = liveGear
+        setState(current.copy(
             page = page.id,
             base = page.base,
             sourceRoot = sourceRoot,
-            connection = ConnectionUi(phase),
-            readings = readings,
+            session = session,
             gear = gear,
             settings = settings,
-            update = update,
             statistics = statistics,
             camera = camera,
             check = check,
-        )
+            checkControls = if (check?.report?.let {
+                    it.outcome == PreviewReadChecks.Outcome.RUNNING && it.runId != current.check?.report?.runId
+                } == true) ReadCheckControls() else current.checkControls,
+            fmPublished = if (page.id == FM_RADIO) {
+                FmPublishedUi.update(current.readings, session.readings, current.fmPublished)
+            } else null,
+            pageRevision = if (invalidate) current.pageRevision + 1L else current.pageRevision,
+        ))
     }
 
     companion object Factory : ViewModelProvider.Factory {

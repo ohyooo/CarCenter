@@ -24,16 +24,14 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:minHeight="152dp">
-                <LinearLayout
+                <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:baselineAligned="false"
                     android:minHeight="46dp">
                     <FrameLayout
                         android:layout_width="40dp"
                         android:layout_height="40dp"
+                        android:layout_gravity="start|center_vertical"
                         android:background="@drawable/st_round_surface">
                         <ImageView
                             android:layout_width="28dp"
@@ -44,18 +42,15 @@
                             android:contentDescription="@null"
                             android:layout_gravity="center" />
                     </FrameLayout>
-                    <Space
-                        android:layout_width="12dp"
-                        android:layout_height="1dp"
-                        android:importantForAccessibility="no" />
                     <TextView
                         style="@style/StHeading"
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_gravity="start|center_vertical"
+                        android:layout_marginStart="52dp"
                         android:text="@string/st_update_sub"
-                        android:layout_weight="1"
                         android:textSize="26sp" />
-                </LinearLayout>
+                </FrameLayout>
                 <View
                     style="@style/PreviewHorizontalDivider"
                     android:layout_marginTop="8dp" />
